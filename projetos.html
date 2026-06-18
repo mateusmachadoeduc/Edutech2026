@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projetos Arduino — Edutech 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .page-hero { background:linear-gradient(135deg,#f59f00 0%,#e67700 60%,#d9480f 100%); color:#fff; padding:4rem 0 3rem; }
+    .page-hero h1 { color:#fff; margin-bottom:.75rem; }
+    .page-hero p { color:rgba(255,255,255,0.9); font-size:1.1rem; max-width:600px; }
+
+    /* Filtros */
+    .filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:2rem; }
+    .filtro-btn {
+      padding:8px 18px; border-radius:var(--radius-pill);
+      border:1.5px solid #dee2e6; background:var(--branco);
+      font-size:0.875rem; font-weight:600; cursor:pointer;
+      color:var(--cinza-medio); transition:all .18s;
+    }
+    .filtro-btn.ativo, .filtro-btn:hover { background:var(--amarelo); border-color:var(--amarelo); color:#fff; }
+
+    /* Projeto card completo */
+    .projeto-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .projeto-card:hover { transform:translateY(-4px); box-shadow:var(--sombra-hover); }
+    .projeto-card-topo {
+      padding: 1.5rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    .projeto-card-icone {
+      width: 56px; height: 56px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; flex-shrink: 0;
+    }
+    .projeto-card h3 { font-size: 1.05rem; margin-bottom: 4px; }
+    .dificuldade { font-size: 0.75rem; font-weight: 700; padding: 3px 10px; border-radius: var(--radius-pill); }
+    .d-facil { background:var(--verde-bg); color:var(--verde); }
+    .d-medio { background:var(--azul-bg); color:var(--azul); }
+    .d-desafio { background:var(--amarelo-bg); color:#854f00; }
+    .projeto-card-corpo { padding: 0 1.5rem 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .projeto-card-corpo p { font-size:0.88rem; }
+    .problema-tag {
+      background: #fff3e0; border-left: 3px solid var(--amarelo);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 8px 12px; font-size: 0.82rem;
+    }
+    .problema-tag strong { color: #854f00; display: block; font-size: 0.72rem; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+    .componentes-lista { display: flex; flex-wrap: wrap; gap: 6px; }
+    .comp-chip {
+      background: var(--cinza-bg); border: 1px solid #dee2e6;
+      border-radius: var(--radius-pill); padding: 3px 10px;
+      font-size: 0.75rem; font-weight: 500; color: var(--cinza-medio);
+    }
+    .comp-chip i { font-size: 12px; vertical-align: -1px; }
+    .projeto-card-footer {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid #f1f3f5;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px;
+    }
+    .tempo-tag { font-size: 0.8rem; color: var(--cinza-claro); display: flex; align-items: center; gap: 5px; }
+    .ver-btn {
+      background: none; border: 1.5px solid var(--cinza-claro); border-radius: var(--radius-pill);
+      padding: 6px 16px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      color: var(--cinza-medio); transition: all .18s;
+    }
+    .ver-btn:hover { border-color: var(--verde); color: var(--verde); background: var(--verde-bg); }
+
+    /* Modal do projeto */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.5); z-index: 200;
+      align-items: center; justify-content: center;
+      padding: 1rem;
+    }
+    .modal-overlay.aberto { display: flex; }
+    .modal {
+      background: var(--branco); border-radius: var(--radius);
+      max-width: 680px; width: 100%; max-height: 90vh;
+      overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    .modal-header {
+      padding: 1.5rem; border-bottom: 1px solid #f1f3f5;
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .modal-header h2 { font-size: 1.25rem; margin: 0; }
+    .modal-close { background:none; border:none; font-size:24px; cursor:pointer; color:var(--cinza-claro); }
+    .modal-close:hover { color:var(--cinza-escuro); }
+    .modal-body { padding: 1.5rem; }
+    .modal-secao { margin-bottom: 1.5rem; }
+    .modal-secao h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--cinza-claro); font-weight: 700; margin-bottom: 0.75rem; }
+    .passo {
+      display: flex; gap: 12px; align-items: flex-start;
+      padding: 10px; border-radius: var(--radius-sm); margin-bottom: 8px;
+      background: var(--cinza-bg);
+    }
+    .passo-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--verde); color: #fff;
+      font-size: 0.82rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .passo p { font-size: 0.88rem; margin: 0; }
+    .ligacoes {
+      background: #1e1e2e; border-radius: var(--radius-sm); padding: 1rem;
+      font-family: monospace; font-size: 0.82rem; color: #cdd6f4;
+      line-height: 1.8;
+    }
+    .ligacoes .comentario { color: #6c7086; }
+    .ligacoes .pino { color: #89dceb; }
+    .ligacoes .comp { color: #a6e3a1; }
+
+    .projetos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html"><span class="nav-logo-badge">EDUTECH</span>Brusque Inteligente</a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-bulb"></i> Projetos para a Edutech 2026</span>
+    <h1>Caixa de ideias com Arduino</h1>
+    <p>Escolha um projeto, veja os componentes necessários e os passos para montar. Todos os projetos resolvem problemas reais de Brusque!</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <!-- Filtros -->
+    <div class="filtros">
+      <button class="filtro-btn ativo" onclick="filtrar('todos',this)">Todos os projetos</button>
+      <button class="filtro-btn" onclick="filtrar('facil',this)">Fácil</button>
+      <button class="filtro-btn" onclick="filtrar('medio',this)">Médio</button>
+      <button class="filtro-btn" onclick="filtrar('desafio',this)">Desafiador</button>
+      <button class="filtro-btn" onclick="filtrar('agua',this)">🌊 Água e rio</button>
+      <button class="filtro-btn" onclick="filtrar('ar',this)">💨 Ar e clima</button>
+      <button class="filtro-btn" onclick="filtrar('residuos',this)">♻️ Resíduos</button>
+    </div>
+
+    <div class="projetos-grid" id="projetos-grid"></div>
+  </div>
+</section>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal" onclick="fecharModal(event)">
+  <div class="modal" id="modal-conteudo"></div>
+</div>
+
+<!-- CTA -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Quer criar o seu próprio projeto?</h2>
+      <p>Use o formulário para montar uma ideia nova, com os componentes e o problema que você escolher!</p>
+      <div class="cta-acoes">
+        <a href="monte.html" class="btn btn-primario"><i class="ti ti-rocket"></i> Monte meu projeto</a>
+        <a href="componentes.html" class="btn btn-secundario"><i class="ti ti-cpu"></i> Ver componentes</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div><h4>Edutech 2026</h4><p>Projetos com Arduino para a Feira de Tecnologia de Brusque.</p></div>
+      <div><h4>Páginas</h4><ul>
+        <li><a href="index.html">Início</a></li><li><a href="brusque.html">Brusque</a></li>
+        <li><a href="projetos.html">Projetos</a></li><li><a href="monte.html">Monte o seu</a></li>
+      </ul></div>
+      <div><h4>Arduino</h4><ul>
+        <li><a href="https://arduino.cc" target="_blank">Arduino.cc (oficial)</a></li>
+        <li><a href="componentes.html">Guia de componentes</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-logo">Edutech 2026</span><span>Brusque, SC</span></div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+const projetos = [
+  {
+    id: 1,
+    titulo: "Estação meteorológica do bairro",
+    icone: "ti-thermometer", icone_bg: "ic-azul",
+    dificuldade: "facil", dificuldade_label: "Fácil",
+    tempo: "1 semana",
+    temas: ["ar", "clima"],
+    problema: "Brusque tem clima quente e úmido — mas poucos pontos de monitoramento nos bairros.",
+    descricao: "Mede temperatura e umidade do ar e mostra no display. Você pode comparar com os dados reais de Brusque da API e criar um histórico do seu bairro!",
+    componentes: ["Arduino Uno", "Sensor DHT22", "Display LCD 16x2", "Protoboard", "Resistores"],
+    conexoes: [
+      "DHT22  →  pino digital 2 do Arduino",
+      "LCD RS →  pino digital 12",
+      "LCD E  →  pino digital 11",
+      "LCD D4 →  pino digital 5",
+      "LCD D5 →  pino digital 4",
+      "LCD D6 →  pino digital 3",
+      "LCD D7 →  pino digital 2"
+    ],
+    passos: [
+      "Monte o sensor DHT22 na protoboard e conecte ao pino digital 2",
+      "Conecte o display LCD conforme o esquema acima",
+      "Instale a biblioteca 'DHT sensor library' no Arduino IDE",
+      "Carregue o código que lê a temperatura e umidade a cada 2 segundos",
+      "Calibre o sensor comparando com um termômetro comum",
+      "Adicione um botão para alternar entre temperatura e umidade no display",
+      "Se tiver acesso à internet (ESP8266), publique os dados online!"
+    ],
+    conexao_brusque: "Compare as medições do seu sensor com os dados históricos de Brusque (temperatura média: 21,2°C). Quando está muito acima ou abaixo, explique por quê na feira!"
+  },
+  {
+    id: 2,
+    titulo: "Lixeira inteligente",
+    icone: "ti-trash", icone_bg: "ic-verde",
+    dificuldade: "facil", dificuldade_label: "Fácil",
+    tempo: "1 semana",
+    temas: ["residuos"],
+    problema: "Brusque recicla 180 ton/mês, mas ainda há desafios com higiene e coleta desnecessária.",
+    descricao: "A tampa abre sozinha quando alguém se aproxima. Um LED vermelho acende quando a lixeira está quase cheia. Mais higiene, menos contato com o lixo!",
+    componentes: ["Arduino Nano", "Sensor ultrassônico HC-SR04 (×2)", "Servo motor SG90", "LED vermelho e verde", "Resistores 220Ω", "Caixa de papelão ou PET"],
+    conexoes: [
+      "HC-SR04 (presença) TRIG → pino 9 | ECHO → pino 10",
+      "HC-SR04 (lotação)  TRIG → pino 7 | ECHO → pino 8",
+      "Servo SG90 sinal   → pino digital 6 (PWM)",
+      "LED verde          → pino digital 4 + resistor 220Ω",
+      "LED vermelho       → pino digital 3 + resistor 220Ω"
+    ],
+    passos: [
+      "Monte a caixa que vai ser a lixeira — pode ser papelão ou garrafa PET grande",
+      "Fixe o servo na tampa para que ele a abra e feche",
+      "Instale um HC-SR04 na parte de fora (detecta quando alguém se aproxima)",
+      "Instale outro HC-SR04 no interior (mede o nível do lixo)",
+      "Programe: se alguém está a menos de 20cm, abre a tampa por 3 segundos",
+      "Se o nível interno estiver acima de 80%, acende o LED vermelho",
+      "Adicione um buzzer opcional que avisa quando está cheia demais"
+    ],
+    conexao_brusque: "São Paulo economizou 40% nas coletas com lixeiras inteligentes. Calcule quanto Brusque poderia economizar com suas 180 toneladas mensais!"
+  },
+  {
+    id: 3,
+    titulo: "Alerta de enchente do rio",
+    icone: "ti-droplet", icone_bg: "ic-coral",
+    dificuldade: "desafio", dificuldade_label: "Desafiador",
+    tempo: "3 semanas",
+    temas: ["agua"],
+    problema: "O Rio Itajaí-Mirim já alagou Brusque várias vezes. A enchente de 2023 desabrigou centenas de famílias.",
+    descricao: "Simula um sensor de nível de água em uma maquete do rio. Quando o nível sobe além do limite, aciona alarme sonoro e visual — como um sistema real de defesa civil!",
+    componentes: ["Arduino Uno", "Sensor de nível de água FC-28", "LED vermelho, amarelo e verde", "Buzzer ativo", "Display LCD ou OLED", "Maquete com caixa d'água"],
+    conexoes: [
+      "Sensor FC-28 (nível) → pino analógico A0",
+      "LED verde (nível ok)  → pino digital 4 + resistor",
+      "LED amarelo (alerta) → pino digital 5 + resistor",
+      "LED vermelho (perigo) → pino digital 6 + resistor",
+      "Buzzer ativo          → pino digital 7",
+      "LCD/OLED              → I2C (SDA=A4, SCL=A5)"
+    ],
+    passos: [
+      "Construa uma maquete de papelão ou caixa plástica representando o rio",
+      "Instale o sensor de nível de água na lateral da maquete",
+      "Defina 3 níveis: seguro (verde), atenção (amarelo), perigo (vermelho + buzzer)",
+      "Programe o Arduino para ler o sensor e acionar LEDs conforme o nível",
+      "Adicione texto no LCD: 'RIO NORMAL', 'ATENÇÃO!', 'ALERTA DE ENCHENTE!'",
+      "Encha a maquete com água devagar e veja o sistema funcionando",
+      "Na feira, explique a relação com o Rio Itajaí-Mirim de Brusque"
+    ],
+    conexao_brusque: "Florianópolis usa sensores de nível para alertar moradores 4 horas antes da enchente. Brusque ainda não tem esse sistema em todos os pontos do rio — o seu projeto mostra como funcionaria!"
+  },
+  {
+    id: 4,
+    titulo: "Horta com rega automática",
+    icone: "ti-plant", icone_bg: "ic-amarelo",
+    dificuldade: "medio", dificuldade_label: "Médio",
+    tempo: "2 semanas",
+    temas: ["agua", "ar"],
+    problema: "Brusque tem chuvas irregulares ao longo do ano. Uma horta sem controle pode murchar ou apodrecer por falta ou excesso de água.",
+    descricao: "Sensor de umidade no solo monitora a planta em tempo real. Quando o solo seca, uma mini-bomba ativa automaticamente a rega. Perfeito para hortas escolares!",
+    componentes: ["Arduino Uno", "Sensor de umidade do solo (Hygrómetro)", "Mini bomba d'água 5V", "Módulo relé 5V", "Mangueira fina", "LED azul e verde", "Tubinho para irrigação"],
+    conexoes: [
+      "Sensor umidade solo → pino analógico A0",
+      "Relé IN            → pino digital 7",
+      "Relé COM           → fio + da bomba d'água",
+      "Bomba d'água 5V    → relé + alimentação 5V",
+      "LED azul (regando) → pino digital 4 + resistor",
+      "LED verde (ok)     → pino digital 5 + resistor"
+    ],
+    passos: [
+      "Monte o sensor de umidade fincado na terra do vaso",
+      "Conecte a mini-bomba ao módulo relé — o relé age como uma chave liga/desliga",
+      "Programe: se umidade < 40%, ativa o relé (liga a bomba) por 5 segundos",
+      "Adicione LEDs: verde = solo úmido, azul piscando = está regando",
+      "Calibre o sensor medindo a umidade de solos seco, úmido e encharcado",
+      "Coloque o tubo de saída da bomba na terra do vaso",
+      "Conecte dados de chuva da API para mostrar: 'há 3 dias sem chuva em Brusque!'"
+    ],
+    conexao_brusque: "Brusque tem precipitação média de 1.680mm/ano, mas distribuída de forma irregular. Mostre na feira como os meses mais secos afetam a necessidade de irrigação!"
+  },
+  {
+    id: 5,
+    titulo: "Semáforo inteligente para pedestres",
+    icone: "ti-traffic-lights", icone_bg: "ic-roxo",
+    dificuldade: "facil", dificuldade_label: "Fácil",
+    tempo: "1 semana",
+    temas: [],
+    problema: "O trânsito no centro de Brusque é intenso. Pedestres precisam esperar muito para atravessar com segurança.",
+    descricao: "O pedestre aperta um botão e o semáforo muda em poucos segundos, priorizando quem está a pé. Simula semáforos inteligentes reais usados em cidades do mundo todo!",
+    componentes: ["Arduino Uno", "LED vermelho (×2)", "LED amarelo (×1)", "LED verde (×2)", "Botão (push button)", "Resistores 220Ω e 10kΩ", "Protoboard"],
+    conexoes: [
+      "LED vermelho carro  → pino 2 + resistor 220Ω",
+      "LED amarelo carro   → pino 3 + resistor 220Ω",
+      "LED verde carro     → pino 4 + resistor 220Ω",
+      "LED vermelho pedest → pino 5 + resistor 220Ω",
+      "LED verde pedest    → pino 6 + resistor 220Ω",
+      "Botão               → pino 7 + resistor 10kΩ para GND"
+    ],
+    passos: [
+      "Monte os LEDs na protoboard representando dois semáforos: carros e pedestres",
+      "Em modo normal, carros têm verde e pedestres têm vermelho",
+      "Quando o botão é pressionado, espera 3 segundos e muda para: amarelo nos carros",
+      "Depois de 2 segundos: vermelho nos carros e verde nos pedestres por 8 segundos",
+      "Adicione um LED ou buzzer para simular o 'bip' do semáforo para deficientes visuais",
+      "Crie uma maquete com cruzamento, calçada e faixa de pedestres",
+      "Cronômetro o tempo médio que um pedestre espera com e sem o sistema"
+    ],
+    conexao_brusque: "Em Curitiba, semáforos inteligentes reduziram o tempo de viagem em 30%. Calcule quanto tempo os pedestres do centro de Brusque economizariam se todos os semáforos fossem assim!"
+  },
+  {
+    id: 6,
+    titulo: "Luminária automática com sensor de luz",
+    icone: "ti-sun", icone_bg: "ic-amarelo",
+    dificuldade: "facil", dificuldade_label: "Fácil",
+    tempo: "1 semana",
+    temas: [],
+    problema: "Brusque ainda tem postes de luz que ficam acesos durante o dia, desperdiçando energia.",
+    descricao: "Um sensor de luz (LDR) detecta quando está escuro e acende LEDs automaticamente. Economiza energia e simula como funciona a iluminação inteligente de parques e ruas!",
+    componentes: ["Arduino Uno (ou sem Arduino: apenas LDR + relé)", "LDR (resistor dependente de luz)", "LED branco ou fita LED", "Resistor 10kΩ", "Transistor NPN (opcional, para fita LED)"],
+    conexoes: [
+      "LDR pino 1       → 5V",
+      "LDR pino 2       → pino analógico A0 e resistor 10kΩ para GND",
+      "LED branco       → pino digital 9 (PWM) + resistor 220Ω",
+      "Variação: sem Arduino: LDR + relé controla a luz diretamente"
+    ],
+    passos: [
+      "Monte o divisor de tensão: LDR + resistor 10kΩ no pino analógico A0",
+      "Leia o valor: valores altos = claro, valores baixos = escuro",
+      "Programe: se leitura < 400, acende o LED (ou fita LED via transistor)",
+      "Adicione dimming: quanto mais escuro, mais brilhante a luz",
+      "Faça testes: cubra o LDR com a mão para simular a noite",
+      "Coloque numa maquete de rua com um postinho de madeira",
+      "Use dados da NASA POWER para mostrar horas de sol em Brusque por mês"
+    ],
+    conexao_brusque: "Joinville economizou 60% na conta de energia pública com luminárias inteligentes. Calcule: se Brusque tem 620 km de vias, quanto seria a economia mensal?"
+  },
+  {
+    id: 7,
+    titulo: "Monitor de qualidade do ar",
+    icone: "ti-wind", icone_bg: "ic-verde",
+    dificuldade: "desafio", dificuldade_label: "Desafiador",
+    tempo: "3 semanas",
+    temas: ["ar"],
+    problema: "Indústrias têxteis e o tráfego intenso podem piorar o ar em alguns bairros de Brusque.",
+    descricao: "Mede a concentração de gases e partículas no ar da sala de aula ou laboratório. Compara com os padrões da OMS e emite alerta se a qualidade estiver ruim.",
+    componentes: ["Arduino Uno", "Sensor MQ-135 (gases)", "Sensor MQ-2 (fumaça, opcional)", "Display OLED 128x64 I2C", "Buzzer passivo", "LEDs verde/amarelo/vermelho"],
+    conexoes: [
+      "MQ-135 AOUT → pino analógico A0",
+      "MQ-135 DOUT → pino digital 8",
+      "MQ-2 AOUT   → pino analógico A1 (opcional)",
+      "OLED SDA    → pino A4",
+      "OLED SCL    → pino A5",
+      "Buzzer      → pino digital 9 (PWM)",
+      "LED verde   → pino 4 | amarelo → 5 | vermelho → 6"
+    ],
+    passos: [
+      "Instale a biblioteca Adafruit SSD1306 para o display OLED",
+      "Aguarde 3 minutos para o sensor MQ-135 esquentar antes de usar",
+      "Defina 3 faixas de qualidade: Boa (0-300), Moderada (300-600), Ruim (>600)",
+      "Mostre no OLED: valor atual, nível de qualidade e ícone de emoji",
+      "Se qualidade 'Ruim': LED vermelho + buzzer com bip intermitente",
+      "Faça testes: acenda um palito de fósforo longe do sensor para testar a fumaça",
+      "Compare com dados do OpenAQ para cidades brasileiras"
+    ],
+    conexao_brusque: "A OMS recomenda que o ar tenha no máximo 15 μg/m³ de partículas finas. Mostre na feira como o ar da escola se compara com esse limite e com outras cidades de SC!"
+  },
+  {
+    id: 8,
+    titulo: "Contador de pessoas para controle de lotação",
+    icone: "ti-users", icone_bg: "ic-roxo",
+    dificuldade: "medio", dificuldade_label: "Médio",
+    tempo: "2 semanas",
+    temas: [],
+    problema: "Após a pandemia, escolas e espaços públicos precisam controlar a quantidade de pessoas em ambientes fechados.",
+    descricao: "Dois sensores infravermelhos na porta detectam quando alguém entra ou sai. Um display mostra a ocupação atual e avisa quando o local está cheio.",
+    componentes: ["Arduino Uno", "2× Sensor IR (KY-032 ou TCRT5000)", "Display LCD ou OLED", "LED verde e vermelho", "Buzzer (opcional)"],
+    conexoes: [
+      "Sensor IR entrada  → pino digital 2 (interrupção)",
+      "Sensor IR saída    → pino digital 3 (interrupção)",
+      "LCD/OLED I2C       → SDA=A4, SCL=A5",
+      "LED verde          → pino 5 + resistor",
+      "LED vermelho       → pino 6 + resistor"
+    ],
+    passos: [
+      "Posicione os dois sensores IR um ao lado do outro na porta (entrada e saída)",
+      "Use interrupções do Arduino para detectar a sequência: se IR1 antes IR2 = entrou",
+      "Mantenha um contador global de pessoas dentro do espaço",
+      "Mostre no LCD: 'PESSOAS: 8 / 20' e porcentagem",
+      "LED verde = espaço disponível, vermelho = lotado, buzzer = alerta",
+      "Defina o limite máximo por botão (ex: 10, 20 ou 30 pessoas)",
+      "Na feira, use o próprio espaço da barraca para demonstrar ao vivo!"
+    ],
+    conexao_brusque: "Com 42 escolas municipais, Brusque poderia usar esse sistema em refeitórios, bibliotecas e auditórios para garantir o conforto e segurança dos alunos."
+  }
+];
+
+let filtroAtivo = 'todos';
+
+function filtrar(tema, btn) {
+  filtroAtivo = tema;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  renderProjetos();
+}
+
+function renderProjetos() {
+  const grid = document.getElementById('projetos-grid');
+  const lista = filtroAtivo === 'todos' ? projetos
+    : projetos.filter(p => p.dificuldade === filtroAtivo || p.temas.includes(filtroAtivo));
+
+  grid.innerHTML = lista.map(p => `
+    <div class="projeto-card animar">
+      <div class="projeto-card-topo">
+        <div class="projeto-card-icone ${p.icone_bg}"><i class="ti ${p.icone}"></i></div>
+        <div>
+          <h3>${p.titulo}</h3>
+          <span class="dificuldade d-${p.dificuldade}">${p.dificuldade_label}</span>
+        </div>
+      </div>
+      <div class="projeto-card-corpo">
+        <p>${p.descricao}</p>
+        <div class="problema-tag">
+          <strong>Problema que resolve</strong>
+          ${p.problema}
+        </div>
+        <div class="componentes-lista">
+          ${p.componentes.slice(0,4).map(c => `<span class="comp-chip">${c}</span>`).join('')}
+          ${p.componentes.length > 4 ? `<span class="comp-chip">+${p.componentes.length-4}</span>` : ''}
+        </div>
+      </div>
+      <div class="projeto-card-footer">
+        <span class="tempo-tag"><i class="ti ti-clock"></i> ${p.tempo}</span>
+        <button class="ver-btn" onclick="abrirModal(${p.id})">Ver detalhes →</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function abrirModal(id) {
+  const p = projetos.find(x => x.id === id);
+  document.getElementById('modal-conteudo').innerHTML = `
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div class="projeto-card-icone ${p.icone_bg}" style="width:44px;height:44px;border-radius:10px"><i class="ti ${p.icone}"></i></div>
+        <div><h2>${p.titulo}</h2><span class="dificuldade d-${p.dificuldade}">${p.dificuldade_label}</span></div>
+      </div>
+      <button class="modal-close" onclick="fecharModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-secao">
+        <h3>O que é</h3>
+        <p>${p.descricao}</p>
+      </div>
+      <div class="modal-secao">
+        <h3>Problema que resolve</h3>
+        <div class="problema-tag" style="font-size:.9rem">${p.problema}</div>
+      </div>
+      <div class="modal-secao">
+        <h3>Componentes necessários</h3>
+        <div class="componentes-lista" style="gap:8px">${p.componentes.map(c => `<span class="comp-chip" style="font-size:.82rem">${c}</span>`).join('')}</div>
+      </div>
+      <div class="modal-secao">
+        <h3>Ligações (conexões)</h3>
+        <div class="ligacoes">${p.conexoes.map(c => `<div><span class="comp">${c.split('→')[0].trim()}</span> → <span class="pino">${(c.split('→')[1]||'').trim()}</span></div>`).join('')}</div>
+      </div>
+      <div class="modal-secao">
+        <h3>Passo a passo para montar</h3>
+        ${p.passos.map((s,i) => `<div class="passo"><div class="passo-num">${i+1}</div><p>${s}</p></div>`).join('')}
+      </div>
+      <div class="modal-secao">
+        <h3>Conexão com Brusque</h3>
+        <div style="background:var(--verde-bg);border-left:4px solid var(--verde);border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:1rem;font-size:.88rem;color:var(--cinza-medio)">
+          <strong style="color:var(--verde);display:block;margin-bottom:4px">Como apresentar na feira:</strong>
+          ${p.conexao_brusque}
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem">
+        <a href="monte.html" class="btn btn-verde"><i class="ti ti-rocket"></i> Usar esta ideia no meu projeto</a>
+      </div>
+    </div>
+  `;
+  document.getElementById('modal').classList.add('aberto');
+  document.body.style.overflow = 'hidden';
+}
+
+function fecharModal(e) {
+  if (!e || e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('aberto');
+    document.body.style.overflow = '';
+  }
+}
+
+renderProjetos();
+</script>
+</body>
+</html>

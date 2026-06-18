@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monte seu Projeto — Edutech 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .page-hero { background:linear-gradient(135deg,#b71c1c 0%,#c62828 60%,#d32f2f 100%); color:#fff; padding:4rem 0 3rem; }
+    .page-hero h1 { color:#fff; margin-bottom:.75rem; }
+    .page-hero p { color:rgba(255,255,255,0.88); font-size:1.1rem; max-width:600px; }
+
+    /* Wizard steps */
+    .wizard-nav {
+      display:flex; gap:0; margin-bottom:3rem;
+      background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra);
+      overflow:hidden;
+    }
+    .wizard-step {
+      flex:1; padding:1rem; text-align:center; cursor:pointer;
+      border-right:1px solid #f1f3f5; transition:background .18s;
+      position:relative;
+    }
+    .wizard-step:last-child { border-right:none; }
+    .wizard-step.ativo { background:var(--coral-bg); }
+    .wizard-step.concluido { background:var(--verde-bg); }
+    .wizard-step-num {
+      width:32px; height:32px; border-radius:50%;
+      display:inline-flex; align-items:center; justify-content:center;
+      font-size:.85rem; font-weight:700; margin-bottom:6px;
+      background:var(--cinza-bg); color:var(--cinza-claro);
+    }
+    .wizard-step.ativo .wizard-step-num { background:var(--coral); color:#fff; }
+    .wizard-step.concluido .wizard-step-num { background:var(--verde); color:#fff; }
+    .wizard-step p { font-size:.75rem; font-weight:600; color:var(--cinza-claro); margin:0; }
+    .wizard-step.ativo p { color:var(--coral); }
+    .wizard-step.concluido p { color:var(--verde); }
+
+    /* Painéis do wizard */
+    .wizard-painel { display:none; }
+    .wizard-painel.ativo { display:block; }
+
+    .form-card {
+      background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra);
+      padding:2rem; margin-bottom:1.5rem;
+    }
+    .form-card h2 { font-size:1.25rem; margin-bottom:.5rem; }
+    .form-card > p { margin-bottom:1.5rem; }
+
+    label { display:block; font-size:.88rem; font-weight:600; margin-bottom:6px; color:var(--cinza-escuro); }
+    input[type=text], textarea, select {
+      width:100%; padding:10px 14px; border:1.5px solid #dee2e6;
+      border-radius:var(--radius-sm); font-size:.95rem; font-family:inherit;
+      transition:border .18s; background:var(--branco); color:var(--cinza-escuro);
+    }
+    input[type=text]:focus, textarea:focus, select:focus {
+      outline:none; border-color:var(--coral);
+      box-shadow:0 0 0 3px rgba(229,89,52,.1);
+    }
+    textarea { min-height:80px; resize:vertical; }
+    .campo { margin-bottom:1.25rem; }
+    .campo-dica { font-size:.78rem; color:var(--cinza-claro); margin-top:4px; }
+
+    /* Opções visuais */
+    .op-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; }
+    .op-item {
+      border:2px solid #dee2e6; border-radius:var(--radius-sm); padding:.9rem;
+      cursor:pointer; text-align:center; transition:all .18s;
+    }
+    .op-item:hover { border-color:var(--coral); background:var(--coral-bg); }
+    .op-item.selecionado { border-color:var(--coral); background:var(--coral-bg); }
+    .op-item input { display:none; }
+    .op-item i { font-size:24px; display:block; margin-bottom:6px; color:var(--cinza-medio); }
+    .op-item.selecionado i { color:var(--coral); }
+    .op-item span { font-size:.8rem; font-weight:600; }
+
+    /* Comp selector */
+    .comp-selector { display:flex; flex-wrap:wrap; gap:8px; }
+    .comp-op {
+      border:1.5px solid #dee2e6; border-radius:var(--radius-pill);
+      padding:6px 14px; cursor:pointer; font-size:.82rem; font-weight:500;
+      transition:all .18s; background:var(--branco);
+    }
+    .comp-op:hover { border-color:#5b21b6; color:#5b21b6; }
+    .comp-op.sel { border-color:#5b21b6; background:#ede9fe; color:#5b21b6; font-weight:700; }
+
+    /* Botões de navegação */
+    .wizard-acoes { display:flex; justify-content:space-between; align-items:center; margin-top:1.5rem; }
+    .btn-prev { background:var(--branco); border:1.5px solid #dee2e6; }
+    .btn-next { background:var(--coral); color:#fff; border:none; }
+    .btn-next:hover { background:#d9480f; }
+
+    /* Resultado final */
+    .resultado {
+      background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra);
+      padding:2rem; border-top:5px solid var(--verde);
+    }
+    .resultado-header { display:flex; align-items:center; gap:12px; margin-bottom:1.5rem; }
+    .resultado-badge { background:var(--verde-bg); color:var(--verde); font-size:.82rem; font-weight:700; padding:4px 12px; border-radius:var(--radius-pill); }
+    .resultado-secao { margin-bottom:1.5rem; }
+    .resultado-secao h3 { font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; color:var(--cinza-claro); font-weight:700; margin-bottom:.75rem; }
+    .resultado-secao p { font-size:.95rem; }
+    .resultado-comp { display:flex; flex-wrap:wrap; gap:8px; }
+    .resultado-chip {
+      background:var(--cinza-bg); border:1px solid #dee2e6;
+      border-radius:var(--radius-pill); padding:5px 12px;
+      font-size:.8rem; font-weight:500; color:var(--cinza-medio);
+    }
+    .cartao-impresso {
+      border:2px dashed #dee2e6; border-radius:var(--radius); padding:1.5rem;
+      margin-top:1.5rem; background:#fafafa;
+    }
+    @media print {
+      .navbar, .page-hero, footer, .wizard-acoes, .wizard-nav { display:none!important; }
+      .resultado { box-shadow:none; border:2px solid #eee; }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html"><span class="nav-logo-badge">EDUTECH</span>Brusque Inteligente</a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-rocket"></i> Crie o seu próprio projeto</span>
+    <h1>Monte o seu projeto para a Edutech!</h1>
+    <p>Responda as perguntas abaixo passo a passo e vamos montar juntos a ficha completa do seu projeto. No final, você pode salvar ou imprimir!</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container" style="max-width:780px">
+
+    <!-- Navegação do wizard -->
+    <div class="wizard-nav">
+      <div class="wizard-step ativo" id="nav-1" onclick="irPara(1)">
+        <div class="wizard-step-num">1</div>
+        <p>O problema</p>
+      </div>
+      <div class="wizard-step" id="nav-2" onclick="irPara(2)">
+        <div class="wizard-step-num">2</div>
+        <p>A solução</p>
+      </div>
+      <div class="wizard-step" id="nav-3" onclick="irPara(3)">
+        <div class="wizard-step-num">3</div>
+        <p>Componentes</p>
+      </div>
+      <div class="wizard-step" id="nav-4" onclick="irPara(4)">
+        <div class="wizard-step-num">4</div>
+        <p>Equipe</p>
+      </div>
+      <div class="wizard-step" id="nav-5" onclick="irPara(5)">
+        <div class="wizard-step-num">5</div>
+        <p>Resultado</p>
+      </div>
+    </div>
+
+    <!-- Passo 1: O problema -->
+    <div class="wizard-painel ativo" id="painel-1">
+      <div class="form-card">
+        <h2><i class="ti ti-alert-circle" style="color:var(--coral)"></i> Etapa 1: Qual problema você quer resolver?</h2>
+        <p>Todo bom projeto começa com um problema real. Pense em algo que acontece em Brusque ou na sua escola e que incomoda você ou outras pessoas.</p>
+
+        <div class="campo">
+          <label>Escolha a área do problema:</label>
+          <div class="op-grid">
+            <label class="op-item" onclick="selOp(this,'area','agua')">
+              <input type="radio" name="area" value="agua">
+              <i class="ti ti-droplet"></i><span>Água e rios</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','residuos')">
+              <input type="radio" name="area" value="residuos">
+              <i class="ti ti-recycle"></i><span>Resíduos</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','ar')">
+              <input type="radio" name="area" value="ar">
+              <i class="ti ti-wind"></i><span>Qualidade do ar</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','transito')">
+              <input type="radio" name="area" value="transito">
+              <i class="ti ti-car"></i><span>Trânsito</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','energia')">
+              <input type="radio" name="area" value="energia">
+              <i class="ti ti-bolt"></i><span>Energia</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','escola')">
+              <input type="radio" name="area" value="escola">
+              <i class="ti ti-school"></i><span>Escola</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','saude')">
+              <input type="radio" name="area" value="saude">
+              <i class="ti ti-heart-rate-monitor"></i><span>Saúde</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'area','outro')">
+              <input type="radio" name="area" value="outro">
+              <i class="ti ti-dots"></i><span>Outro</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="problema-titulo">Dê um nome para o problema:</label>
+          <input type="text" id="problema-titulo" placeholder='Ex: "As enchentes do Rio Itajaí-Mirim alagam casas sem aviso"' maxlength="120">
+        </div>
+
+        <div class="campo">
+          <label for="problema-desc">Descreva com suas palavras (pode ser simples!):</label>
+          <textarea id="problema-desc" placeholder="Escreva por que esse problema é importante. Quem é afetado? O que acontece quando ele ocorre?"></textarea>
+          <div class="campo-dica">Não precisa ser perfeito! É para você organizar o pensamento.</div>
+        </div>
+      </div>
+      <div class="wizard-acoes">
+        <span></span>
+        <button class="btn btn-next" onclick="irPara(2)">Próximo: A solução <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Passo 2: A solução -->
+    <div class="wizard-painel" id="painel-2">
+      <div class="form-card">
+        <h2><i class="ti ti-bulb" style="color:var(--amarelo)"></i> Etapa 2: Qual é a sua solução?</h2>
+        <p>Agora descreva como a tecnologia pode ajudar a resolver o problema. Pense em sensores, atuadores e o que o projeto vai fazer!</p>
+
+        <div class="campo">
+          <label for="projeto-nome">Nome do seu projeto:</label>
+          <input type="text" id="projeto-nome" placeholder='Ex: "Sistema de alerta de enchente com sensor de nível"' maxlength="80">
+        </div>
+
+        <div class="campo">
+          <label for="solucao-desc">Como funciona a solução?</label>
+          <textarea id="solucao-desc" placeholder="Ex: Um sensor mede o nível da água do rio. Quando passa do limite, um LED vermelho acende e um buzzer apita, avisando as pessoas ao redor."></textarea>
+        </div>
+
+        <div class="campo">
+          <label>Qual é a dificuldade do projeto?</label>
+          <div class="op-grid" style="grid-template-columns:repeat(3,1fr)">
+            <label class="op-item" onclick="selOp(this,'dificuldade','facil')">
+              <input type="radio" name="dificuldade" value="facil">
+              <i class="ti ti-star"></i><span>Fácil (1 semana)</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'dificuldade','medio')">
+              <input type="radio" name="dificuldade" value="medio">
+              <i class="ti ti-stars"></i><span>Médio (2 semanas)</span>
+            </label>
+            <label class="op-item" onclick="selOp(this,'dificuldade','desafio')">
+              <input type="radio" name="dificuldade" value="desafio">
+              <i class="ti ti-trophy"></i><span>Desafiador (3+ sem.)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="conexao-brusque">Como o seu projeto se conecta com Brusque?</label>
+          <textarea id="conexao-brusque" placeholder='Ex: "Brusque sofre enchentes todo ano. Este projeto mostra como um sensor simples poderia avisar os moradores com antecedência."'></textarea>
+          <div class="campo-dica">Isso é muito importante para apresentar na feira! Ligue o projeto à realidade da cidade.</div>
+        </div>
+      </div>
+      <div class="wizard-acoes">
+        <button class="btn btn-prev btn-outline" onclick="irPara(1)"><i class="ti ti-arrow-left"></i> Anterior</button>
+        <button class="btn btn-next" onclick="irPara(3)">Próximo: Componentes <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Passo 3: Componentes -->
+    <div class="wizard-painel" id="painel-3">
+      <div class="form-card">
+        <h2><i class="ti ti-cpu" style="color:#5b21b6"></i> Etapa 3: Quais componentes você vai usar?</h2>
+        <p>Selecione os componentes que fazem parte do seu projeto. Pode selecionar vários!</p>
+
+        <div class="campo">
+          <label>Sensores (o que vai medir):</label>
+          <div class="comp-selector" id="sel-sensores">
+            <button class="comp-op" onclick="toggleComp(this)">Sensor DHT22 (temp/umidade)</button>
+            <button class="comp-op" onclick="toggleComp(this)">HC-SR04 (ultrassônico)</button>
+            <button class="comp-op" onclick="toggleComp(this)">LDR (luz)</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sensor de umidade do solo</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sensor de nível de água</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sensor MQ-135 (ar)</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sensor MQ-2 (fumaça)</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sensor IR</button>
+            <button class="comp-op" onclick="toggleComp(this)">Botão (push button)</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Atuadores (o que vai fazer):</label>
+          <div class="comp-selector" id="sel-atuadores">
+            <button class="comp-op" onclick="toggleComp(this)">LED vermelho</button>
+            <button class="comp-op" onclick="toggleComp(this)">LED verde</button>
+            <button class="comp-op" onclick="toggleComp(this)">LED azul</button>
+            <button class="comp-op" onclick="toggleComp(this)">LED amarelo</button>
+            <button class="comp-op" onclick="toggleComp(this)">Buzzer</button>
+            <button class="comp-op" onclick="toggleComp(this)">Servo motor</button>
+            <button class="comp-op" onclick="toggleComp(this)">Mini bomba d'água</button>
+            <button class="comp-op" onclick="toggleComp(this)">Módulo relé</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Displays (como vai mostrar):</label>
+          <div class="comp-selector" id="sel-displays">
+            <button class="comp-op" onclick="toggleComp(this)">Display LCD 16x2</button>
+            <button class="comp-op" onclick="toggleComp(this)">Display OLED</button>
+            <button class="comp-op" onclick="toggleComp(this)">Sem display (só LEDs)</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label>Placa principal:</label>
+          <div class="comp-selector" id="sel-placa">
+            <button class="comp-op" onclick="toggleComp(this)">Arduino Uno</button>
+            <button class="comp-op" onclick="toggleComp(this)">Arduino Nano</button>
+            <button class="comp-op" onclick="toggleComp(this)">Arduino Mega</button>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="outros-comp">Outros materiais (maquete, caixas, etc.):</label>
+          <input type="text" id="outros-comp" placeholder="Ex: caixa de papelão, garrafa PET, mangueira fina...">
+        </div>
+      </div>
+      <div class="wizard-acoes">
+        <button class="btn btn-prev btn-outline" onclick="irPara(2)"><i class="ti ti-arrow-left"></i> Anterior</button>
+        <button class="btn btn-next" onclick="irPara(4)">Próximo: Equipe <i class="ti ti-arrow-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Passo 4: Equipe -->
+    <div class="wizard-painel" id="painel-4">
+      <div class="form-card">
+        <h2><i class="ti ti-users" style="color:var(--verde)"></i> Etapa 4: Quem está no projeto?</h2>
+        <p>Informe os dados da equipe e da escola. Essas informações vão aparecer na ficha final do projeto!</p>
+
+        <div class="campo">
+          <label for="escola">Nome da escola:</label>
+          <input type="text" id="escola" placeholder="Ex: E.E.B. João Bauer">
+        </div>
+
+        <div class="campo">
+          <label for="turma">Turma / Série:</label>
+          <input type="text" id="turma" placeholder="Ex: 8º ano A">
+        </div>
+
+        <div class="campo">
+          <label for="professor">Professor(a) orientador(a):</label>
+          <input type="text" id="professor" placeholder="Nome do professor responsável">
+        </div>
+
+        <div class="campo">
+          <label>Integrantes da equipe (até 4):</label>
+          <input type="text" id="aluno1" placeholder="Aluno 1" style="margin-bottom:8px">
+          <input type="text" id="aluno2" placeholder="Aluno 2" style="margin-bottom:8px">
+          <input type="text" id="aluno3" placeholder="Aluno 3 (opcional)" style="margin-bottom:8px">
+          <input type="text" id="aluno4" placeholder="Aluno 4 (opcional)">
+        </div>
+
+        <div class="campo">
+          <label for="objetivo-feira">O que vocês esperam mostrar na Edutech 2026?</label>
+          <textarea id="objetivo-feira" placeholder="Ex: Queremos mostrar como uma cidade inteligente pode avisar moradores antes de uma enchente, usando tecnologia barata e acessível."></textarea>
+        </div>
+      </div>
+      <div class="wizard-acoes">
+        <button class="btn btn-prev btn-outline" onclick="irPara(3)"><i class="ti ti-arrow-left"></i> Anterior</button>
+        <button class="btn btn-next" onclick="gerarResultado()">Gerar ficha do projeto <i class="ti ti-rocket"></i></button>
+      </div>
+    </div>
+
+    <!-- Passo 5: Resultado -->
+    <div class="wizard-painel" id="painel-5">
+      <div id="resultado-conteudo"></div>
+      <div class="wizard-acoes" style="margin-top:1.5rem">
+        <button class="btn btn-prev btn-outline" onclick="irPara(4)"><i class="ti ti-arrow-left"></i> Editar</button>
+        <button class="btn btn-verde" onclick="window.print()"><i class="ti ti-printer"></i> Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div><h4>Edutech 2026</h4><p>Formulário para criar fichas de projetos para a Feira de Tecnologia de Brusque.</p></div>
+      <div><h4>Páginas</h4><ul>
+        <li><a href="index.html">Início</a></li><li><a href="projetos.html">Ver projetos prontos</a></li>
+        <li><a href="componentes.html">Componentes</a></li>
+      </ul></div>
+      <div><h4>Sobre</h4><ul><li><a href="brusque.html">Dados de Brusque</a></li><li><a href="cidades.html">Cidades inteligentes</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-logo">Edutech 2026</span><span>Brusque, SC</span></div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+let passoAtual = 1;
+const dados = {};
+
+function irPara(n) {
+  document.querySelectorAll('.wizard-painel').forEach(p => p.classList.remove('ativo'));
+  document.getElementById('painel-' + n).classList.add('ativo');
+  document.querySelectorAll('.wizard-step').forEach((s,i) => {
+    s.classList.remove('ativo','concluido');
+    if (i+1 < n) s.classList.add('concluido');
+    if (i+1 === n) s.classList.add('ativo');
+  });
+  passoAtual = n;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function selOp(el, grupo, val) {
+  document.querySelectorAll(`input[name="${grupo}"]`).forEach(r => {
+    r.closest('.op-item')?.classList.remove('selecionado');
+  });
+  el.classList.add('selecionado');
+  dados[grupo] = val;
+}
+
+function toggleComp(btn) { btn.classList.toggle('sel'); }
+
+function coletarComps() {
+  return [...document.querySelectorAll('.comp-op.sel')].map(b => b.textContent.trim());
+}
+
+function gerarResultado() {
+  irPara(5);
+  const alunos = [1,2,3,4].map(n => document.getElementById('aluno'+n).value.trim()).filter(Boolean);
+  const comps = coletarComps();
+  const outros = document.getElementById('outros-comp').value.trim();
+
+  const difLabels = { facil:'Fácil (1 semana)', medio:'Médio (2 semanas)', desafio:'Desafiador (3+ semanas)' };
+  const areaLabels = { agua:'Água e rios', residuos:'Resíduos e reciclagem', ar:'Qualidade do ar', transito:'Trânsito', energia:'Energia', escola:'Escola', saude:'Saúde', outro:'Outro' };
+
+  document.getElementById('resultado-conteudo').innerHTML = `
+    <div class="resultado">
+      <div class="resultado-header">
+        <i class="ti ti-file-certificate" style="font-size:2.5rem;color:var(--verde)"></i>
+        <div>
+          <span class="resultado-badge">Ficha do projeto · Edutech 2026</span>
+          <h2 style="margin:.5rem 0 0">${document.getElementById('projeto-nome').value || 'Meu Projeto'}</h2>
+        </div>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>Escola e equipe</h3>
+        <p><strong>Escola:</strong> ${document.getElementById('escola').value || '—'}</p>
+        <p><strong>Turma:</strong> ${document.getElementById('turma').value || '—'} &nbsp;|&nbsp; <strong>Professor(a):</strong> ${document.getElementById('professor').value || '—'}</p>
+        <p><strong>Equipe:</strong> ${alunos.join(' · ') || '—'}</p>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>O problema</h3>
+        <p><strong>Área:</strong> ${areaLabels[dados.area] || '—'}</p>
+        <p><strong>${document.getElementById('problema-titulo').value || 'Sem título'}</strong></p>
+        <p>${document.getElementById('problema-desc').value || '—'}</p>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>A solução</h3>
+        <p>${document.getElementById('solucao-desc').value || '—'}</p>
+        <p style="margin-top:.5rem"><strong>Dificuldade estimada:</strong> ${difLabels[dados.dificuldade] || '—'}</p>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>Conexão com Brusque</h3>
+        <div style="background:var(--verde-bg);border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:1rem;font-size:.92rem">
+          ${document.getElementById('conexao-brusque').value || '—'}
+        </div>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>Componentes</h3>
+        <div class="resultado-comp">
+          ${comps.map(c => `<span class="resultado-chip">${c}</span>`).join('')}
+          ${outros ? `<span class="resultado-chip">${outros}</span>` : ''}
+          ${!comps.length && !outros ? '<span style="color:var(--cinza-claro);font-size:.85rem">Nenhum selecionado</span>' : ''}
+        </div>
+      </div>
+
+      <div class="resultado-secao">
+        <h3>Objetivo na Edutech 2026</h3>
+        <p>${document.getElementById('objetivo-feira').value || '—'}</p>
+      </div>
+
+      <div class="cartao-impresso">
+        <p style="font-size:.82rem;color:var(--cinza-claro);text-align:center">
+          <i class="ti ti-printer"></i> Use o botão "Imprimir / Salvar PDF" para guardar esta ficha. Ela pode ser usada na inscrição da feira!
+        </p>
+      </div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brusque em Dados — Edutech 2026</title>
+  <meta name="description" content="Dados reais de Brusque-SC: população, clima, meio ambiente, infraestrutura e desafios urbanos.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .page-hero {
+      background: linear-gradient(135deg, #0d47a1 0%, #1565c0 60%, #1976d2 100%);
+      color: #fff;
+      padding: 4rem 0 3rem;
+    }
+    .page-hero h1 { color: #fff; margin-bottom: 0.75rem; }
+    .page-hero p { color: rgba(255,255,255,0.85); font-size: 1.1rem; max-width: 600px; }
+
+    .dado-bloco {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      overflow: hidden;
+    }
+    .dado-bloco-header {
+      background: var(--cinza-bg);
+      border-bottom: 1px solid #e9ecef;
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dado-bloco-header i { font-size: 20px; }
+    .dado-bloco-header h2 { font-size: 1.1rem; margin: 0; }
+    .dado-bloco-body { padding: 1.5rem; }
+
+    .dado-lista {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+    .dado-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .dado-item .rotulo { font-size: 0.78rem; color: var(--cinza-claro); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+    .dado-item .valor { font-size: 1.4rem; font-weight: 800; color: var(--cinza-escuro); line-height: 1.1; }
+    .dado-item .detalhe { font-size: 0.82rem; color: var(--cinza-medio); }
+
+    .clima-ao-vivo {
+      background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 1.5rem;
+    }
+    .clima-big-temp { font-size: 4rem; font-weight: 800; color: var(--azul); line-height: 1; }
+    .clima-big-icon { font-size: 4rem; }
+    .clima-grid-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .clima-item { background: rgba(255,255,255,0.7); border-radius: 8px; padding: 10px; text-align: center; }
+    .clima-item .ci-val { font-size: 1.15rem; font-weight: 700; color: var(--azul); }
+    .clima-item .ci-label { font-size: 0.75rem; color: var(--cinza-medio); }
+
+    .desafio-detalhe {
+      border-left: 4px solid var(--coral);
+      padding-left: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .desafio-detalhe h3 { margin-bottom: 4px; }
+    .desafio-detalhe .impacto {
+      background: var(--coral-bg);
+      color: var(--coral);
+      font-size: 0.82rem;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      display: inline-block;
+      font-weight: 600;
+    }
+
+    .barra-progresso {
+      margin-bottom: 1.25rem;
+    }
+    .barra-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .barra-header span { font-size: 0.9rem; font-weight: 600; }
+    .barra-header strong { font-size: 1rem; color: var(--verde); }
+    .barra-track { background: #e9ecef; border-radius: 99px; height: 10px; overflow: hidden; }
+    .barra-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--verde-claro), var(--verde)); transition: width 1s ease; }
+
+    .fonte-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      color: var(--cinza-claro);
+      margin-top: 1rem;
+    }
+    .fonte-tag a { color: var(--cinza-claro); }
+
+    .mapa-placeholder {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      border-radius: var(--radius);
+      height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--verde);
+    }
+    .mapa-placeholder i { font-size: 3rem; }
+    .mapa-placeholder p { font-size: 0.85rem; color: var(--cinza-medio); text-align: center; }
+
+    .realidade-card {
+      background: var(--azul-bg);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border-left: 4px solid var(--azul);
+      margin-bottom: 1rem;
+    }
+    .realidade-card h4 { color: var(--azul); margin-bottom: 4px; font-size: 0.95rem; }
+    .realidade-card p { font-size: 0.85rem; margin: 0; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid #dee2e6;
+      background: var(--branco);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--cinza-medio);
+      transition: all .18s;
+    }
+    .tab-btn.ativo, .tab-btn:hover {
+      background: var(--azul);
+      border-color: var(--azul);
+      color: var(--branco);
+    }
+    .tab-panel { display: none; }
+    .tab-panel.ativo { display: block; }
+
+    .blocos-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    @media(max-width:700px){ .blocos-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html">
+      <span class="nav-logo-badge">EDUTECH</span>
+      Brusque Inteligente
+    </a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-map-pin"></i> Dados reais · Brusque, SC</span>
+    <h1>Brusque em números</h1>
+    <p>Aqui você encontra dados reais e atualizados da nossa cidade. Use essas informações para criar projetos que resolvam problemas de verdade!</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn ativo" onclick="mostrarTab('geral')"><i class="ti ti-info-circle"></i> Geral</button>
+      <button class="tab-btn" onclick="mostrarTab('clima')"><i class="ti ti-cloud"></i> Clima agora</button>
+      <button class="tab-btn" onclick="mostrarTab('ambiente')"><i class="ti ti-leaf"></i> Meio ambiente</button>
+      <button class="tab-btn" onclick="mostrarTab('infraestrutura')"><i class="ti ti-road"></i> Infraestrutura</button>
+      <button class="tab-btn" onclick="mostrarTab('desafios')"><i class="ti ti-alert-triangle"></i> Desafios</button>
+    </div>
+
+    <!-- Tab: Geral -->
+    <div class="tab-panel ativo" id="tab-geral">
+      <div class="blocos-grid">
+        <div class="dado-bloco animar">
+          <div class="dado-bloco-header">
+            <i class="ti ti-info-circle" style="color:var(--azul)"></i>
+            <h2>Informações gerais</h2>
+          </div>
+          <div class="dado-bloco-body">
+            <div class="dado-lista">
+              <div class="dado-item">
+                <span class="rotulo">População</span>
+                <span class="valor" id="pop-ibge">135.602</span>
+                <span class="detalhe">habitantes (Censo 2022)</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Área total</span>
+                <span class="valor">283,3 km²</span>
+                <span class="detalhe">tamanho da cidade</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Fundação</span>
+                <span class="valor">1860</span>
+                <span class="detalhe">164 anos de história</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Região</span>
+                <span class="valor">Vale do Itajaí</span>
+                <span class="detalhe">Santa Catarina</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">IDH</span>
+                <span class="valor">0,790</span>
+                <span class="detalhe">Alto — acima da média nacional</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Densidade</span>
+                <span class="valor">478 hab/km²</span>
+                <span class="detalhe">pessoas por quilômetro quadrado</span>
+              </div>
+            </div>
+            <span class="fonte-tag"><i class="ti ti-database"></i> Fonte: <a href="https://ibge.gov.br" target="_blank">IBGE</a></span>
+          </div>
+        </div>
+
+        <div class="dado-bloco animar">
+          <div class="dado-bloco-header">
+            <i class="ti ti-school" style="color:var(--verde)"></i>
+            <h2>Serviços públicos</h2>
+          </div>
+          <div class="dado-bloco-body">
+            <div class="dado-lista">
+              <div class="dado-item">
+                <span class="rotulo">Escolas municipais</span>
+                <span class="valor">42</span>
+                <span class="detalhe">unidades de ensino</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Unidades de saúde</span>
+                <span class="valor">28</span>
+                <span class="detalhe">postos e UPAs</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Parques e praças</span>
+                <span class="valor">18</span>
+                <span class="detalhe">áreas de lazer</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Alfabetização</span>
+                <span class="valor">97,2%</span>
+                <span class="detalhe">da população adulta</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Rio principal</span>
+                <span class="valor">Itajaí-Mirim</span>
+                <span class="detalhe">atravessa toda a cidade</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Bioma</span>
+                <span class="valor">Mata Atlântica</span>
+                <span class="detalhe">área de preservação</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="realidade-card animar" style="margin-top:1.5rem">
+        <h4><i class="ti ti-lightbulb"></i> Por que isso importa para o seu projeto?</h4>
+        <p>Com mais de 135 mil pessoas, Brusque tem necessidades reais em transporte, saúde, educação e meio ambiente. Cada número aqui é uma oportunidade de fazer algo útil com tecnologia!</p>
+      </div>
+    </div>
+
+    <!-- Tab: Clima -->
+    <div class="tab-panel" id="tab-clima">
+      <div class="dado-bloco animar">
+        <div class="dado-bloco-header">
+          <i class="ti ti-cloud" style="color:var(--azul)"></i>
+          <h2>Clima agora em Brusque</h2>
+          <span style="margin-left:auto;font-size:0.78rem;color:var(--cinza-claro)">Dados ao vivo · Open-Meteo</span>
+        </div>
+        <div class="dado-bloco-body">
+          <div class="clima-ao-vivo">
+            <div style="text-align:center">
+              <div class="clima-big-icon" id="clima-icon2">🌤</div>
+              <div class="clima-big-temp" id="clima-temp2">—°C</div>
+              <div style="font-size:0.85rem;color:var(--cinza-medio)" id="clima-desc2">carregando...</div>
+            </div>
+            <div>
+              <div class="clima-grid-items">
+                <div class="clima-item">
+                  <div class="ci-val" id="cl-umidade">—%</div>
+                  <div class="ci-label">Umidade</div>
+                </div>
+                <div class="clima-item">
+                  <div class="ci-val" id="cl-vento">— km/h</div>
+                  <div class="ci-label">Vento</div>
+                </div>
+                <div class="clima-item">
+                  <div class="ci-val" id="cl-chuva">— mm</div>
+                  <div class="ci-label">Chuva</div>
+                </div>
+              </div>
+              <p style="font-size:0.82rem;color:var(--cinza-medio);margin-top:1rem">
+                <i class="ti ti-info-circle"></i> Dados coletados da estação mais próxima de Brusque em tempo real.
+              </p>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:1rem">Médias históricas de Brusque</h3>
+          <div class="dado-lista">
+            <div class="dado-item">
+              <span class="rotulo">Temperatura média anual</span>
+              <span class="valor">21,2°C</span>
+              <span class="detalhe">Clima subtropical úmido</span>
+            </div>
+            <div class="dado-item">
+              <span class="rotulo">Chuva por ano</span>
+              <span class="valor">1.680 mm</span>
+              <span class="detalhe">distribuída ao longo do ano</span>
+            </div>
+            <div class="dado-item">
+              <span class="rotulo">Meses mais chuvosos</span>
+              <span class="valor">Jan · Fev · Out</span>
+              <span class="detalhe">risco maior de enchentes</span>
+            </div>
+          </div>
+
+          <div class="realidade-card" style="margin-top:1.5rem">
+            <h4><i class="ti ti-lightbulb"></i> Ideia de projeto com esses dados!</h4>
+            <p>Você pode criar uma <strong>Estação Meteorológica com Arduino</strong> que mede temperatura e umidade em tempo real e compara com esses valores históricos. Quando a chuva for muito alta, pode disparar um alerta de enchente!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Meio Ambiente -->
+    <div class="tab-panel" id="tab-ambiente">
+      <div class="blocos-grid">
+        <div class="dado-bloco animar">
+          <div class="dado-bloco-header">
+            <i class="ti ti-leaf" style="color:var(--verde)"></i>
+            <h2>Meio ambiente</h2>
+          </div>
+          <div class="dado-bloco-body">
+            <div class="dado-lista">
+              <div class="dado-item">
+                <span class="rotulo">Cobertura vegetal</span>
+                <span class="valor">38%</span>
+                <span class="detalhe">do território com vegetação</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Áreas de preservação</span>
+                <span class="valor">5 áreas</span>
+                <span class="detalhe">protegidas por lei</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Qualidade da água do rio</span>
+                <span class="valor" style="color:var(--amarelo)">Regular</span>
+                <span class="detalhe">monitoramento necessário</span>
+              </div>
+              <div class="dado-item">
+                <span class="rotulo">Risco de enchente</span>
+                <span class="valor" style="color:var(--coral)">Alto</span>
+                <span class="detalhe">especialmente out–mar</span>
+              </div>
+            </div>
+            <h3 style="margin:1.25rem 0 .75rem">Reciclagem por mês</h3>
+            <div class="barra-progresso">
+              <div class="barra-header"><span>Lixo reciclado</span><strong>180 ton/mês</strong></div>
+              <div class="barra-track"><div class="barra-fill" style="width:60%"></div></div>
+            </div>
+            <div class="barra-progresso">
+              <div class="barra-header"><span>Cobertura de coleta</span><strong>98%</strong></div>
+              <div class="barra-track"><div class="barra-fill" style="width:98%"></div></div>
+            </div>
+            <div class="barra-progresso">
+              <div class="barra-header"><span>Cobertura vegetal</span><strong>38%</strong></div>
+              <div class="barra-track"><div class="barra-fill" style="width:38%;background:linear-gradient(90deg,#81c784,var(--verde))"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="dado-bloco animar">
+            <div class="dado-bloco-header">
+              <i class="ti ti-sun" style="color:var(--amarelo)"></i>
+              <h2>Energia solar em Brusque</h2>
+            </div>
+            <div class="dado-bloco-body">
+              <div class="dado-item" style="margin-bottom:1rem">
+                <span class="rotulo">Instalações com energia solar</span>
+                <span class="valor">320+</span>
+                <span class="detalhe">residências e empresas</span>
+              </div>
+              <p style="font-size:0.85rem;margin-bottom:1rem">A região de Brusque recebe em média <strong>4,5 a 5,0 kWh/m²/dia</strong> de irradiação solar, tornando o uso de painéis solares muito viável.</p>
+              <div class="realidade-card" style="background:var(--amarelo-bg);border-color:var(--amarelo)">
+                <h4 style="color:#855c00"><i class="ti ti-lightbulb"></i> Projeto: Luminária solar simulada</h4>
+                <p>Com um sensor LDR e LEDs, você simula como funciona uma luminária que acende automaticamente quando escurece — igual às que já existem em parques de Brusque!</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Infraestrutura -->
+    <div class="tab-panel" id="tab-infraestrutura">
+      <div class="dado-bloco animar">
+        <div class="dado-bloco-header">
+          <i class="ti ti-road" style="color:var(--cinza-medio)"></i>
+          <h2>Infraestrutura urbana</h2>
+        </div>
+        <div class="dado-bloco-body">
+          <div class="dado-lista" style="margin-bottom:1.5rem">
+            <div class="dado-item">
+              <span class="rotulo">Vias pavimentadas</span>
+              <span class="valor">620 km</span>
+              <span class="detalhe">de ruas e avenidas</span>
+            </div>
+            <div class="dado-item">
+              <span class="rotulo">Linhas de ônibus</span>
+              <span class="valor">14</span>
+              <span class="detalhe">rotas urbanas e rurais</span>
+            </div>
+            <div class="dado-item">
+              <span class="rotulo">Bairros com internet fibra</span>
+              <span class="valor">22</span>
+              <span class="detalhe">cobertura em expansão</span>
+            </div>
+            <div class="dado-item">
+              <span class="rotulo">Energia solar instalada</span>
+              <span class="valor">320+</span>
+              <span class="detalhe">unidades geradoras</span>
+            </div>
+          </div>
+
+          <h3 style="margin-bottom:1rem">O que ainda pode melhorar?</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem">
+            <div style="background:var(--cinza-bg);border-radius:var(--radius-sm);padding:1rem">
+              <i class="ti ti-traffic-lights" style="font-size:24px;color:var(--azul)"></i>
+              <h4 style="margin:.5rem 0 .25rem">Semáforos inteligentes</h4>
+              <p style="font-size:0.82rem">Só algumas vias têm sinalização adaptativa. Muito espaço para melhorar!</p>
+            </div>
+            <div style="background:var(--cinza-bg);border-radius:var(--radius-sm);padding:1rem">
+              <i class="ti ti-bulb" style="font-size:24px;color:var(--amarelo)"></i>
+              <h4 style="margin:.5rem 0 .25rem">Iluminação eficiente</h4>
+              <p style="font-size:0.82rem">A transição para LED e sensores de presença está em andamento na cidade.</p>
+            </div>
+            <div style="background:var(--cinza-bg);border-radius:var(--radius-sm);padding:1rem">
+              <i class="ti ti-droplet" style="font-size:24px;color:var(--coral)"></i>
+              <h4 style="margin:.5rem 0 .25rem">Monitoramento de rios</h4>
+              <p style="font-size:0.82rem">Sensores de nível ainda são poucos. Um projeto seu pode ajudar nisso!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Desafios -->
+    <div class="tab-panel" id="tab-desafios">
+      <div class="dado-bloco animar">
+        <div class="dado-bloco-header">
+          <i class="ti ti-alert-triangle" style="color:var(--coral)"></i>
+          <h2>Desafios urbanos de Brusque</h2>
+        </div>
+        <div class="dado-bloco-body">
+          <p style="margin-bottom:1.5rem">Todo problema é uma oportunidade de criar uma solução com tecnologia. Veja o que Brusque enfrenta e pense: como você pode ajudar?</p>
+
+          <div class="desafio-detalhe">
+            <h3>🌊 Enchentes do Rio Itajaí-Mirim</h3>
+            <p>Brusque sofre com enchentes frequentes, especialmente entre outubro e março. A grande enchente de 2023 deixou centenas de famílias desabrigadas e causou enormes danos à cidade.</p>
+            <span class="impacto">Impacto: famílias desabrigadas, danos à infraestrutura</span>
+            <div class="realidade-card" style="margin-top:1rem">
+              <h4><i class="ti ti-cpu"></i> Projeto possível: Alerta de Enchente</h4>
+              <p>Sensor de nível de água na maquete de um rio. Quando o nível sobe, LED vermelho acende e buzzer dispara. Simples e direto ao problema!</p>
+            </div>
+          </div>
+
+          <div class="desafio-detalhe">
+            <h3>♻️ Resíduos e reciclagem</h3>
+            <p>Apesar de reciclar 180 toneladas por mês, ainda existe descarte irregular de lixo em pontos da cidade, principalmente perto de rios e terrenos baldios.</p>
+            <span class="impacto">Impacto: poluição de rios, entupimento de bueiros</span>
+            <div class="realidade-card" style="margin-top:1rem">
+              <h4><i class="ti ti-cpu"></i> Projeto possível: Lixeira Inteligente</h4>
+              <p>Sensor de presença para abrir automaticamente + sensor ultrassônico que avisa quando está cheia. Mais higiene e menos desperdício de coleta!</p>
+            </div>
+          </div>
+
+          <div class="desafio-detalhe">
+            <h3>🚗 Trânsito no centro</h3>
+            <p>O crescimento da cidade aumentou o fluxo de veículos no centro e em vias principais, causando congestionamentos especialmente nos horários de pico.</p>
+            <span class="impacto">Impacto: perda de tempo, poluição, acidentes</span>
+            <div class="realidade-card" style="margin-top:1rem">
+              <h4><i class="ti ti-cpu"></i> Projeto possível: Semáforo Inteligente</h4>
+              <p>Simule um cruzamento com dois semáforos que se coordenam e um botão para pedestres. Mostra como a tecnologia pode organizar melhor o trânsito!</p>
+            </div>
+          </div>
+
+          <div class="desafio-detalhe">
+            <h3>💨 Qualidade do ar</h3>
+            <p>A presença de indústrias têxteis e o tráfego intenso podem afetar a qualidade do ar em certas regiões da cidade, especialmente em dias sem vento.</p>
+            <span class="impacto">Impacto: doenças respiratórias, desconforto</span>
+            <div class="realidade-card" style="margin-top:1rem">
+              <h4><i class="ti ti-cpu"></i> Projeto possível: Monitor de Ar</h4>
+              <p>Sensor MQ-135 mede gases no ambiente. Se a qualidade estiver ruim, acende LED vermelho e emite alerta sonoro. Pode ser instalado em salas de aula!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;text-align:center">
+      <a href="projetos.html" class="btn btn-verde">
+        <i class="ti ti-bulb"></i> Ver projetos para esses problemas
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Edutech 2026 — Brusque Inteligente</h4>
+        <p>Dados reais de Brusque para inspirar projetos na Feira de Tecnologia Edutech 2026.</p>
+      </div>
+      <div>
+        <h4>Páginas</h4>
+        <ul>
+          <li><a href="index.html">Início</a></li>
+          <li><a href="brusque.html">Brusque em dados</a></li>
+          <li><a href="cidades.html">Cidade inteligente</a></li>
+          <li><a href="projetos.html">Projetos</a></li>
+          <li><a href="componentes.html">Componentes</a></li>
+          <li><a href="monte.html">Monte o seu</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Fontes dos dados</h4>
+        <ul>
+          <li><a href="https://ibge.gov.br" target="_blank">IBGE</a></li>
+          <li><a href="https://open-meteo.com" target="_blank">Open-Meteo</a></li>
+          <li><a href="https://power.larc.nasa.gov" target="_blank">NASA POWER</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-logo">Edutech 2026</span>
+      <span>Brusque, Santa Catarina</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+function mostrarTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('ativo'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('ativo'));
+  document.getElementById('tab-' + id).classList.add('ativo');
+  event.target.classList.add('ativo');
+}
+
+(async function() {
+  const clima = await buscarClima(-27.0972, -48.9172);
+  if (!clima) return;
+  const iconMap = { 0:'☀️', 1:'🌤', 2:'⛅', 3:'☁️', 51:'🌦', 61:'🌧', 71:'❄️', 80:'🌧', 95:'⛈' };
+  const code = clima.weather_code;
+  const icon = Object.keys(iconMap).reverse().find(k => code >= Number(k));
+  document.getElementById('clima-icon2').textContent = iconMap[icon] || '🌡';
+  document.getElementById('clima-temp2').textContent = Math.round(clima.temperature_2m) + '°C';
+  document.getElementById('clima-desc2').textContent = descricaoClima(code);
+  document.getElementById('cl-umidade').textContent = clima.relative_humidity_2m + '%';
+  document.getElementById('cl-vento').textContent = Math.round(clima.wind_speed_10m) + ' km/h';
+  document.getElementById('cl-chuva').textContent = clima.precipitation + ' mm';
+})();
+
+(async function() {
+  try {
+    const res = await fetch('https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2022/variaveis/9324?localidades=N6[4202909]');
+    const data = await res.json();
+    const pop = data[0]?.resultados[0]?.series[0]?.serie?.['2022'];
+    if (pop) document.getElementById('pop-ibge').textContent = Number(pop).toLocaleString('pt-BR');
+  } catch {}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Componentes Arduino — Edutech 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .page-hero { background:linear-gradient(135deg,#4a148c 0%,#512da8 60%,#5c35c7 100%); color:#fff; padding:4rem 0 3rem; }
+    .page-hero h1 { color:#fff; margin-bottom:.75rem; }
+    .page-hero p { color:rgba(255,255,255,0.88); font-size:1.1rem; max-width:600px; }
+
+    .categoria-filtros { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:2rem; }
+    .cat-btn { padding:8px 18px; border-radius:var(--radius-pill); border:1.5px solid #dee2e6; background:var(--branco); font-size:.875rem; font-weight:600; cursor:pointer; color:var(--cinza-medio); transition:all .18s; }
+    .cat-btn.ativo, .cat-btn:hover { background:#5c35c7; border-color:#5c35c7; color:#fff; }
+
+    .comp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:1.25rem; }
+    .comp-card {
+      background:var(--branco); border-radius:var(--radius); box-shadow:var(--sombra);
+      overflow:hidden; transition:transform .2s, box-shadow .2s;
+    }
+    .comp-card:hover { transform:translateY(-3px); box-shadow:var(--sombra-hover); }
+    .comp-card-header { padding:1.25rem; display:flex; align-items:center; gap:12px; border-bottom:1px solid #f1f3f5; }
+    .comp-avatar { width:52px; height:52px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+    .comp-card-header h3 { font-size:.98rem; margin-bottom:3px; }
+    .comp-tipo { font-size:.72rem; font-weight:700; padding:2px 8px; border-radius:var(--radius-pill); text-transform:uppercase; letter-spacing:.04em; }
+    .t-sensor { background:var(--azul-bg); color:var(--azul); }
+    .t-atuador { background:var(--verde-bg); color:var(--verde); }
+    .t-display { background:var(--amarelo-bg); color:#854f00; }
+    .t-comunicacao { background:#ede9fe; color:#5b21b6; }
+    .t-placa { background:#fce4ec; color:#c62828; }
+
+    .comp-card-body { padding:1.25rem; }
+    .comp-card-body p { font-size:.85rem; margin-bottom:.75rem; }
+    .comp-detalhe { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:.75rem; }
+    .comp-detalhe-item { background:var(--cinza-bg); border-radius:var(--radius-sm); padding:8px 10px; }
+    .comp-detalhe-item .dl { font-size:.68rem; text-transform:uppercase; letter-spacing:.04em; color:var(--cinza-claro); font-weight:700; }
+    .comp-detalhe-item .dv { font-size:.82rem; font-weight:600; color:var(--cinza-escuro); }
+    .comp-usos { display:flex; flex-wrap:wrap; gap:5px; }
+    .uso-chip { background:var(--cinza-bg); border-radius:var(--radius-pill); padding:3px 10px; font-size:.72rem; font-weight:500; color:var(--cinza-medio); }
+
+    /* Tabela comparação */
+    .tabela-comp { width:100%; border-collapse:collapse; font-size:.85rem; }
+    .tabela-comp th { background:var(--cinza-bg); padding:10px 14px; text-align:left; font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--cinza-claro); }
+    .tabela-comp td { padding:10px 14px; border-bottom:1px solid #f1f3f5; }
+    .tabela-comp tr:hover td { background:#fafafa; }
+
+    .glossario-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:1rem; }
+    .glossario-item { background:var(--branco); border-radius:var(--radius-sm); padding:1rem; box-shadow:var(--sombra); }
+    .glossario-item h4 { font-size:.9rem; margin-bottom:4px; color:#5b21b6; }
+    .glossario-item p { font-size:.82rem; margin:0; }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html"><span class="nav-logo-badge">EDUTECH</span>Brusque Inteligente</a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-cpu"></i> Guia de componentes eletrônicos</span>
+    <h1>Sensores e atuadores</h1>
+    <p>Aqui você encontra uma explicação simples de cada componente: o que faz, onde usar, e em qual projeto de Brusque ele se encaixa!</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="categoria-filtros">
+      <button class="cat-btn ativo" onclick="filtrarComp('todos',this)">Todos</button>
+      <button class="cat-btn" onclick="filtrarComp('sensor',this)">Sensores</button>
+      <button class="cat-btn" onclick="filtrarComp('atuador',this)">Atuadores</button>
+      <button class="cat-btn" onclick="filtrarComp('display',this)">Displays</button>
+      <button class="cat-btn" onclick="filtrarComp('placa',this)">Placas</button>
+    </div>
+
+    <div class="comp-grid" id="comp-grid"></div>
+  </div>
+</section>
+
+<!-- Tabela rápida -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Referência rápida</span>
+      <h2>Qual componente usar em cada projeto?</h2>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="tabela-comp">
+        <thead>
+          <tr>
+            <th>Projeto</th>
+            <th>Sensores</th>
+            <th>Atuadores / Saídas</th>
+            <th>Dificuldade</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Estação meteorológica</strong></td><td>DHT22</td><td>Display LCD</td><td><span class="badge badge-verde">Fácil</span></td></tr>
+          <tr><td><strong>Lixeira inteligente</strong></td><td>HC-SR04 (×2)</td><td>Servo motor, LEDs</td><td><span class="badge badge-verde">Fácil</span></td></tr>
+          <tr><td><strong>Semáforo inteligente</strong></td><td>Botão (push)</td><td>LEDs RGB, buzzer</td><td><span class="badge badge-verde">Fácil</span></td></tr>
+          <tr><td><strong>Luminária automática</strong></td><td>LDR</td><td>LED branco, relé</td><td><span class="badge badge-verde">Fácil</span></td></tr>
+          <tr><td><strong>Horta automática</strong></td><td>Sensor de solo</td><td>Mini bomba, relé, LEDs</td><td><span class="badge badge-azul">Médio</span></td></tr>
+          <tr><td><strong>Contador de pessoas</strong></td><td>Sensor IR (×2)</td><td>LCD, LEDs, buzzer</td><td><span class="badge badge-azul">Médio</span></td></tr>
+          <tr><td><strong>Monitor de qualidade do ar</strong></td><td>MQ-135, MQ-2</td><td>OLED, LEDs, buzzer</td><td><span class="badge badge-amarelo">Desafiador</span></td></tr>
+          <tr><td><strong>Alerta de enchente</strong></td><td>Sensor de nível</td><td>LCD, LEDs, buzzer</td><td><span class="badge badge-amarelo">Desafiador</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- Glossário -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Dicionário</span>
+      <h2>Palavras que você vai ouvir muito</h2>
+    </div>
+    <div class="glossario-grid">
+      <div class="glossario-item"><h4>Sensor</h4><p>Componente que "sente" o mundo: temperatura, luz, som, distância...</p></div>
+      <div class="glossario-item"><h4>Atuador</h4><p>Componente que "age" no mundo: motor, buzzer, LED, bomba...</p></div>
+      <div class="glossario-item"><h4>Pino digital</h4><p>Saída do Arduino que só tem dois estados: ligado (5V) ou desligado (0V).</p></div>
+      <div class="glossario-item"><h4>Pino analógico</h4><p>Entrada que lê valores contínuos (0 a 1023), como a intensidade de luz.</p></div>
+      <div class="glossario-item"><h4>PWM</h4><p>Pino que simula voltagens intermediárias pulsando. Usado para controlar velocidade de motores e brilho de LEDs.</p></div>
+      <div class="glossario-item"><h4>I2C</h4><p>Protocolo de comunicação que usa só 2 fios (SDA e SCL) para conectar displays e sensores.</p></div>
+      <div class="glossario-item"><h4>Resistor</h4><p>Limita a quantidade de corrente que passa num fio. Essencial para não queimar LEDs!</p></div>
+      <div class="glossario-item"><h4>Relé</h4><p>Uma chave eletrônica: o Arduino envia um sinal pequeno e o relé liga/desliga uma carga maior (motor, bomba).</p></div>
+      <div class="glossario-item"><h4>Protoboard</h4><p>Placa de testes com furinhos conectados internamente — sem precisar soldar!</p></div>
+      <div class="glossario-item"><h4>Sketch</h4><p>Nome do programa que você escreve no Arduino IDE para carregar na placa.</p></div>
+      <div class="glossario-item"><h4>GND</h4><p>Terra (Ground) — o fio negativo, referência de 0V de todo o circuito.</p></div>
+      <div class="glossario-item"><h4>VCC / 5V</h4><p>A alimentação positiva dos componentes — na maioria dos Arduinos é 5V.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="cta-banner">
+      <h2>Escolheu seus componentes? Hora de montar o projeto!</h2>
+      <div class="cta-acoes">
+        <a href="projetos.html" class="btn btn-primario"><i class="ti ti-bulb"></i> Ver projetos completos</a>
+        <a href="monte.html" class="btn btn-secundario"><i class="ti ti-rocket"></i> Criar minha ideia</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div><h4>Edutech 2026</h4><p>Guia de componentes eletrônicos para projetos Arduino na Feira de Tecnologia de Brusque.</p></div>
+      <div><h4>Páginas</h4><ul>
+        <li><a href="index.html">Início</a></li><li><a href="projetos.html">Projetos</a></li>
+        <li><a href="componentes.html">Componentes</a></li><li><a href="monte.html">Monte o seu</a></li>
+      </ul></div>
+      <div><h4>Arduino</h4><ul><li><a href="https://arduino.cc" target="_blank">Arduino.cc</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-logo">Edutech 2026</span><span>Brusque, SC</span></div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+const componentes = [
+  { tipo:'placa', nome:'Arduino Uno', avatar:'ti-cpu', bg:'#fce4ec', cor:'#c62828',
+    descricao:'O "cérebro" do projeto. Lê os sensores, processa os dados e controla os atuadores. É o componente principal de quase todo projeto.',
+    tensao:'5V', interface:'USB', usos:['Todos os projetos','Controle geral','Prototipagem'] },
+  { tipo:'placa', nome:'Arduino Nano', avatar:'ti-cpu', bg:'#fce4ec', cor:'#c62828',
+    descricao:'Versão menor do Uno — mesma funcionalidade, mas cabe em espaços menores. Ótimo quando o projeto precisa ser compacto.',
+    tensao:'5V', interface:'Mini-USB', usos:['Lixeira inteligente','Projetos pequenos'] },
+  { tipo:'sensor', nome:'Sensor DHT22 (temperatura e umidade)', avatar:'ti-thermometer', bg:'var(--azul-bg)', cor:'var(--azul)',
+    descricao:'Mede temperatura (–40 a +80°C) e umidade relativa do ar (0–100%). Mais preciso que o DHT11. Ideal para estações meteorológicas.',
+    tensao:'3–5V', interface:'Digital', usos:['Estação meteorológica','Monitoramento de horta','Clima do bairro'] },
+  { tipo:'sensor', nome:'Sensor ultrassônico HC-SR04', avatar:'ti-radar', bg:'var(--azul-bg)', cor:'var(--azul)',
+    descricao:'Emite pulsos sonoros e mede quanto tempo leva para o eco voltar — assim calcula a distância (2 cm a 4 metros). Como um morcego!',
+    tensao:'5V', interface:'Digital (TRIG/ECHO)', usos:['Lixeira inteligente','Detecção de presença','Contador de pessoas'] },
+  { tipo:'sensor', nome:'LDR (sensor de luz)', avatar:'ti-sun', bg:'var(--amarelo-bg)', cor:'#854f00',
+    descricao:'Resistência que muda com a quantidade de luz: claro = resistência baixa, escuro = resistência alta. Usado em entradas analógicas com um resistor.',
+    tensao:'3–5V', interface:'Analógico', usos:['Luminária automática','Estação meteorológica','Relógio de sombra'] },
+  { tipo:'sensor', nome:'Sensor de umidade do solo', avatar:'ti-plant', bg:'var(--verde-bg)', cor:'var(--verde)',
+    descricao:'Duas hastes metálicas que medem a resistência elétrica da terra. Solo seco = alta resistência; solo molhado = baixa resistência.',
+    tensao:'3.3–5V', interface:'Analógico e digital', usos:['Horta automática','Monitoramento de lavoura'] },
+  { tipo:'sensor', nome:'Sensor de nível de água FC-28', avatar:'ti-droplet', bg:'#e3f2fd', cor:'#1565c0',
+    descricao:'Detecta a presença e o nível de água através de contatos condutores. Quanto mais submerso, maior o sinal analógico.',
+    tensao:'3.3–5V', interface:'Analógico e digital', usos:['Alerta de enchente','Monitor de chuvas','Nível de reservatório'] },
+  { tipo:'sensor', nome:'Sensor MQ-135 (qualidade do ar)', avatar:'ti-wind', bg:'var(--verde-bg)', cor:'var(--verde)',
+    descricao:'Detecta gases como CO₂, amônia, fumaça e benzeno. Precisa aquecer por ~3 minutos antes de dar leituras confiáveis.',
+    tensao:'5V', interface:'Analógico e digital', usos:['Monitor de qualidade do ar','Detector de fumaça','Alerta de gases'] },
+  { tipo:'sensor', nome:'Sensor infravermelho (IR) KY-032', avatar:'ti-arrows-right-left', bg:'#ede9fe', cor:'#5b21b6',
+    descricao:'Emite e detecta luz infravermelha para perceber se algo passou na frente. Alcance ajustável por potenciômetro.',
+    tensao:'3.3–5V', interface:'Digital', usos:['Contador de pessoas','Controle de acesso','Detecção de objetos'] },
+  { tipo:'atuador', nome:'Servo motor SG90', avatar:'ti-rotate', bg:'var(--verde-bg)', cor:'var(--verde)',
+    descricao:'Motor que gira para posições específicas (0° a 180°). Controlado por sinal PWM. Perfeito para abrir tampas, girar braços e mover partes mecânicas.',
+    tensao:'4.8–6V', interface:'PWM (digital)', usos:['Lixeira inteligente','Cancela automática','Braço robótico'] },
+  { tipo:'atuador', nome:'Mini bomba d\'água submersível', avatar:'ti-droplets', bg:'var(--azul-bg)', cor:'var(--azul)',
+    descricao:'Bomba pequena (3–6V DC) para mover pequenas quantidades de água. Deve ser controlada por um módulo relé para não danificar o Arduino.',
+    tensao:'3–6V', interface:'Relé / transistor', usos:['Horta automática','Fonte decorativa','Circulação de água'] },
+  { tipo:'atuador', nome:'Módulo relé 5V', avatar:'ti-switch', bg:'var(--amarelo-bg)', cor:'#854f00',
+    descricao:'Funciona como uma chave eletrônica: com um sinal de 5V do Arduino, ele liga ou desliga equipamentos de maior voltagem (bomba, luz, motor 12V).',
+    tensao:'5V (controle)', interface:'Digital', usos:['Horta automática','Luminária','Qualquer carga maior'] },
+  { tipo:'atuador', nome:'Buzzer ativo', avatar:'ti-volume', bg:'#fce4ec', cor:'#c62828',
+    descricao:'Emite um bip quando recebe 5V. Simples: ligo/desligo = som. Ótimo para alarmes. O ativo toca sem precisar de código de frequência.',
+    tensao:'3.5–5V', interface:'Digital', usos:['Alerta de enchente','Lixeira cheia','Qualidade do ar'] },
+  { tipo:'atuador', nome:'LED (diversas cores)', avatar:'ti-bulb', bg:'var(--amarelo-bg)', cor:'#854f00',
+    descricao:'Diodo emissor de luz. Sempre use um resistor em série (220Ω para 5V). Vermelho, verde e amarelo são os mais usados em semáforos e alertas.',
+    tensao:'1.8–3.5V', interface:'Digital / PWM', usos:['Semáforo','Alertas visuais','Indicadores de status'] },
+  { tipo:'display', nome:'Display LCD 16×2 com I2C', avatar:'ti-layout', bg:'var(--amarelo-bg)', cor:'#854f00',
+    descricao:'Tela que mostra 2 linhas de 16 caracteres. Com adaptador I2C, usa só 2 fios (SDA e SCL) em vez de 6. Muito fácil de programar.',
+    tensao:'5V', interface:'I2C (SDA/SCL)', usos:['Estação meteorológica','Contador de pessoas','Qualquer medição'] },
+  { tipo:'display', nome:'Display OLED 128×64 I2C', avatar:'ti-device-laptop', bg:'var(--amarelo-bg)', cor:'#854f00',
+    descricao:'Tela pequena mas com alta resolução — dá para mostrar ícones, gráficos e texto. Consome pouca energia. Usa protocolo I2C como o LCD.',
+    tensao:'3.3–5V', interface:'I2C (SDA/SCL)', usos:['Monitor de ar','Estação avançada','Qualquer display bonito'] },
+];
+
+function filtrarComp(tipo, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('ativo'));
+  btn.classList.add('ativo');
+  const lista = tipo === 'todos' ? componentes : componentes.filter(c => c.tipo === tipo);
+  renderComps(lista);
+}
+
+function renderComps(lista) {
+  document.getElementById('comp-grid').innerHTML = lista.map(c => `
+    <div class="comp-card animar">
+      <div class="comp-card-header">
+        <div class="comp-avatar" style="background:${c.bg};color:${c.cor}"><i class="ti ${c.avatar}"></i></div>
+        <div>
+          <h3>${c.nome}</h3>
+          <span class="comp-tipo t-${c.tipo}">${c.tipo}</span>
+        </div>
+      </div>
+      <div class="comp-card-body">
+        <p>${c.descricao}</p>
+        <div class="comp-detalhe">
+          <div class="comp-detalhe-item"><div class="dl">Tensão</div><div class="dv">${c.tensao}</div></div>
+          <div class="comp-detalhe-item"><div class="dl">Interface</div><div class="dv">${c.interface}</div></div>
+        </div>
+        <div class="comp-usos">
+          ${c.usos.map(u => `<span class="uso-chip">${u}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderComps(componentes);
+</script>
+</body>
+</html>

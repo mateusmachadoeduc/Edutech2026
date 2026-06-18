@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edutech 2026 — Brusque Cidade Inteligente</title>
+  <meta name="description" content="Inspire seu projeto para a Feira Edutech 2026. Explore dados reais de Brusque, conceitos de cidade inteligente e ideias com Arduino.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Clima widget */
+    .clima-widget {
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.22);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 1.5rem;
+      max-width: 340px;
+    }
+    .clima-temp { font-size: 2.2rem; font-weight: 800; color: #fff; line-height: 1; }
+    .clima-desc { font-size: 0.85rem; color: rgba(255,255,255,0.8); }
+    .clima-extras { font-size: 0.78rem; color: rgba(255,255,255,0.65); margin-top: 2px; }
+    .clima-icon { font-size: 2.5rem; }
+
+    /* Timeline de desafios */
+    .desafios-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+    }
+    .desafio-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--sombra);
+      border-left: 4px solid var(--coral);
+      transition: transform .2s;
+    }
+    .desafio-card:hover { transform: translateY(-3px); }
+    .desafio-card i { font-size: 28px; color: var(--coral); margin-bottom: 10px; display: block; }
+    .desafio-card h3 { font-size: 1rem; margin-bottom: 6px; }
+    .desafio-card p { font-size: 0.85rem; }
+
+    /* Projetos destaque */
+    .projetos-destaque {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .projeto-mini {
+      background: var(--branco);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--sombra);
+      transition: transform .2s, box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 2px solid transparent;
+    }
+    .projeto-mini:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--sombra-hover);
+      border-color: var(--verde-claro);
+    }
+    .projeto-mini-header { display: flex; align-items: center; gap: 12px; }
+    .projeto-mini-icon {
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .projeto-mini h3 { font-size: 0.95rem; margin: 0; }
+    .projeto-mini p { font-size: 0.85rem; margin: 0; flex: 1; }
+    .projeto-mini-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag-comp {
+      font-size: 0.72rem;
+      background: var(--cinza-bg);
+      color: var(--cinza-medio);
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-weight: 500;
+    }
+
+    /* Cidades inteligentes preview */
+    .smart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+    .smart-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      box-shadow: var(--sombra);
+      text-align: center;
+    }
+    .smart-card i { font-size: 2.2rem; margin-bottom: 10px; display: block; }
+    .smart-card h3 { font-size: 0.9rem; margin-bottom: 4px; }
+    .smart-card p { font-size: 0.8rem; }
+
+    /* Cidade real card */
+    .real-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+    .real-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.5rem;
+      box-shadow: var(--sombra);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .real-card i { font-size: 22px; color: var(--azul); flex-shrink: 0; margin-top: 2px; }
+    .real-card h4 { font-size: 0.9rem; margin-bottom: 3px; }
+    .real-card p { font-size: 0.82rem; }
+
+    /* Banner CTA */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--verde) 0%, #40916c 100%);
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      text-align: center;
+      color: var(--branco);
+    }
+    .cta-banner h2 { color: var(--branco); margin-bottom: 1rem; }
+    .cta-banner p { color: rgba(255,255,255,0.85); margin-bottom: 2rem; font-size: 1.05rem; }
+    .cta-acoes { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+<!-- ===== Navbar ===== -->
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html">
+      <span class="nav-logo-badge">EDUTECH</span>
+      Brusque Inteligente
+    </a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+      <i class="ti ti-menu-2"></i>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ===== Hero ===== -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <span class="hero-eyebrow">
+          <i class="ti ti-star"></i> Feira Edutech 2026 — Brusque, SC
+        </span>
+        <h1>Você pode criar uma ideia que muda sua cidade!</h1>
+        <p class="hero-subtitulo">
+          Aqui você vai conhecer dados reais de Brusque, aprender o que é uma cidade inteligente e descobrir projetos incríveis para fazer com Arduino. A sua ideia pode ser o próximo passo!
+        </p>
+
+        <!-- Clima ao vivo -->
+        <div class="clima-widget" id="clima-widget">
+          <div class="clima-icon" id="clima-icon">🌤</div>
+          <div>
+            <div class="clima-temp" id="clima-temp">—</div>
+            <div class="clima-desc" id="clima-desc">Carregando clima de Brusque...</div>
+            <div class="clima-extras" id="clima-extras"></div>
+          </div>
+        </div>
+
+        <div class="hero-acoes" style="margin-top: 2rem;">
+          <a href="projetos.html" class="btn btn-primario">
+            <i class="ti ti-bulb"></i> Ver projetos
+          </a>
+          <a href="brusque.html" class="btn btn-secundario">
+            <i class="ti ti-map-pin"></i> Dados de Brusque
+          </a>
+        </div>
+      </div>
+
+      <div class="hero-ilustracao">
+        <div class="hero-card">
+          <span class="hero-card-icon">👥</span>
+          <div class="hero-card-num" id="hero-pop">135 mil</div>
+          <div class="hero-card-label">habitantes</div>
+        </div>
+        <div class="hero-card">
+          <span class="hero-card-icon">📏</span>
+          <div class="hero-card-num">283 km²</div>
+          <div class="hero-card-label">área da cidade</div>
+        </div>
+        <div class="hero-card">
+          <span class="hero-card-icon">🏫</span>
+          <div class="hero-card-num">42</div>
+          <div class="hero-card-label">escolas municipais</div>
+        </div>
+        <div class="hero-card">
+          <span class="hero-card-icon">🌊</span>
+          <div class="hero-card-num">Rio</div>
+          <div class="hero-card-label">Itajaí-Mirim</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Cards de navegação rápida ===== -->
+<section style="padding: 0 0 3.5rem; background: var(--cinza-bg);">
+  <div class="container">
+    <div class="nav-cards">
+      <a href="brusque.html" class="nav-card animar">
+        <div class="nav-card-icon ic-verde"><i class="ti ti-map-pin"></i></div>
+        <h3>Brusque em dados</h3>
+        <p>Dados reais da cidade</p>
+      </a>
+      <a href="cidades.html" class="nav-card animar">
+        <div class="nav-card-icon ic-azul"><i class="ti ti-building"></i></div>
+        <h3>Cidade inteligente</h3>
+        <p>O que é e como funciona</p>
+      </a>
+      <a href="projetos.html" class="nav-card animar">
+        <div class="nav-card-icon ic-amarelo"><i class="ti ti-bulb"></i></div>
+        <h3>Caixa de ideias</h3>
+        <p>Projetos para a feira</p>
+      </a>
+      <a href="componentes.html" class="nav-card animar">
+        <div class="nav-card-icon ic-roxo"><i class="ti ti-cpu"></i></div>
+        <h3>Componentes</h3>
+        <p>Sensores e atuadores</p>
+      </a>
+      <a href="monte.html" class="nav-card animar">
+        <div class="nav-card-icon ic-coral"><i class="ti ti-rocket"></i></div>
+        <h3>Monte o seu projeto</h3>
+        <p>Crie sua própria ideia</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Desafios de Brusque ===== -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Problemas reais da nossa cidade</span>
+      <h2>Brusque tem desafios que você pode ajudar a resolver</h2>
+      <p>Toda grande ideia começa com um problema real. Veja o que acontece em Brusque e pense: como a tecnologia pode ajudar?</p>
+    </div>
+    <div class="desafios-grid">
+      <div class="desafio-card animar">
+        <i class="ti ti-droplet"></i>
+        <h3>Enchentes do Rio Itajaí-Mirim</h3>
+        <p>O rio pode transbordar em épocas de chuva forte, causando problemas para moradores de toda a cidade.</p>
+        <span class="badge badge-coral mt-2">Problema urgente</span>
+      </div>
+      <div class="desafio-card animar">
+        <i class="ti ti-recycle"></i>
+        <h3>Resíduos e reciclagem</h3>
+        <p>A cidade recicla 180 toneladas por mês, mas ainda há muito lixo descartado no lugar errado.</p>
+        <span class="badge badge-amarelo mt-2">Pode melhorar</span>
+      </div>
+      <div class="desafio-card animar">
+        <i class="ti ti-car"></i>
+        <h3>Trânsito no centro</h3>
+        <p>Com mais de 135 mil habitantes, as ruas do centro ficam movimentadas todos os dias.</p>
+        <span class="badge badge-amarelo mt-2">Pode melhorar</span>
+      </div>
+      <div class="desafio-card animar">
+        <i class="ti ti-wind"></i>
+        <h3>Qualidade do ar</h3>
+        <p>Indústrias e veículos podem afetar o ar que respiramos em alguns bairros da cidade.</p>
+        <span class="badge badge-azul mt-2">Monitorar</span>
+      </div>
+    </div>
+    <div class="text-center" style="margin-top: 2rem;">
+      <a href="brusque.html" class="btn btn-outline">
+        <i class="ti ti-chart-bar"></i> Ver todos os dados de Brusque
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== O que é cidade inteligente ===== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Conceito</span>
+      <h2>O que faz uma cidade ser "inteligente"?</h2>
+      <p>Uma cidade inteligente usa tecnologia para cuidar melhor das pessoas, do meio ambiente e dos serviços públicos.</p>
+    </div>
+    <div class="smart-grid">
+      <div class="smart-card animar">
+        <i class="ti ti-sensor" style="color: var(--verde);"></i>
+        <h3>Sensores em todo lugar</h3>
+        <p>Medem temperatura, tráfego, nível de rios, qualidade do ar...</p>
+      </div>
+      <div class="smart-card animar">
+        <i class="ti ti-chart-line" style="color: var(--azul);"></i>
+        <h3>Dados em tempo real</h3>
+        <p>As informações chegam na hora para quem precisa decidir.</p>
+      </div>
+      <div class="smart-card animar">
+        <i class="ti ti-bell" style="color: var(--amarelo);"></i>
+        <h3>Alertas automáticos</h3>
+        <p>A cidade avisa as pessoas antes de um problema acontecer.</p>
+      </div>
+      <div class="smart-card animar">
+        <i class="ti ti-leaf" style="color: var(--verde);"></i>
+        <h3>Mais sustentável</h3>
+        <p>Gasta menos energia e água com o uso inteligente dos recursos.</p>
+      </div>
+      <div class="smart-card animar">
+        <i class="ti ti-users" style="color: #7c3aed;"></i>
+        <h3>Participação dos cidadãos</h3>
+        <p>As pessoas contribuem com dados e soluções para a cidade.</p>
+      </div>
+    </div>
+    <div class="text-center" style="margin-top: 2rem;">
+      <a href="cidades.html" class="btn btn-outline">
+        <i class="ti ti-book"></i> Aprender mais sobre cidades inteligentes
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Projetos em destaque ===== -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Inspire-se</span>
+      <h2>Projetos para você criar na Edutech 2026</h2>
+      <p>Escolha uma ideia, use sensores e atuadores do Arduino, e crie algo que resolva um problema real de Brusque!</p>
+    </div>
+    <div class="projetos-destaque">
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-azul"><i class="ti ti-thermometer"></i></div>
+          <div>
+            <h3>Estação meteorológica</h3>
+            <span class="badge badge-verde">Fácil</span>
+          </div>
+        </div>
+        <p>Mede temperatura e umidade e compara com os dados reais de Brusque.</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">Sensor DHT22</span>
+          <span class="tag-comp">Display LCD</span>
+          <span class="tag-comp">Arduino</span>
+        </div>
+      </div>
+
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-verde"><i class="ti ti-trash"></i></div>
+          <div>
+            <h3>Lixeira inteligente</h3>
+            <span class="badge badge-verde">Fácil</span>
+          </div>
+        </div>
+        <p>Abre sozinha e avisa quando está cheia. Menos contato, mais higiene!</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">Ultrassônico HC-SR04</span>
+          <span class="tag-comp">Servo motor</span>
+        </div>
+      </div>
+
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-coral"><i class="ti ti-droplet"></i></div>
+          <div>
+            <h3>Alerta de enchente</h3>
+            <span class="badge badge-amarelo">Desafiador</span>
+          </div>
+        </div>
+        <p>Detecta nível de água alto e dispara alarme. Ligado à história de Brusque!</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">Sensor de nível</span>
+          <span class="tag-comp">Buzzer</span>
+          <span class="tag-comp">LED</span>
+        </div>
+      </div>
+
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-amarelo"><i class="ti ti-plant"></i></div>
+          <div>
+            <h3>Horta automática</h3>
+            <span class="badge badge-azul">Médio</span>
+          </div>
+        </div>
+        <p>Rega a planta sozinha quando o solo está seco. Perfeito para escolas!</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">Sensor de umidade</span>
+          <span class="tag-comp">Mini bomba</span>
+          <span class="tag-comp">Relé</span>
+        </div>
+      </div>
+
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-roxo"><i class="ti ti-traffic-lights"></i></div>
+          <div>
+            <h3>Semáforo inteligente</h3>
+            <span class="badge badge-verde">Fácil</span>
+          </div>
+        </div>
+        <p>Pedestres apertam botão e o sinal muda. Trânsito mais seguro para todos.</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">LEDs RGB</span>
+          <span class="tag-comp">Botão</span>
+          <span class="tag-comp">Arduino</span>
+        </div>
+      </div>
+
+      <div class="projeto-mini animar">
+        <div class="projeto-mini-header">
+          <div class="projeto-mini-icon ic-verde"><i class="ti ti-sun"></i></div>
+          <div>
+            <h3>Luminária automática</h3>
+            <span class="badge badge-verde">Fácil</span>
+          </div>
+        </div>
+        <p>Acende quando escurece. Usa dado solar da NASA para mostrar quando Brusque tem mais sol.</p>
+        <div class="projeto-mini-tags">
+          <span class="tag-comp">Sensor LDR</span>
+          <span class="tag-comp">LEDs</span>
+        </div>
+      </div>
+    </div>
+    <div class="text-center" style="margin-top: 2rem;">
+      <a href="projetos.html" class="btn btn-verde">
+        <i class="ti ti-arrow-right"></i> Ver todos os projetos com detalhes
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Exemplos reais de cidades ===== -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Acontece de verdade</span>
+      <h2>Cidades brasileiras que já estão usando tecnologia</h2>
+      <p>Projetos parecidos com os que você vai criar já funcionam em outras cidades do Brasil!</p>
+    </div>
+    <div class="real-grid">
+      <div class="real-card animar">
+        <i class="ti ti-bus"></i>
+        <div>
+          <h4>Curitiba - PR</h4>
+          <p>Ônibus rápido com semáforos inteligentes reduziu o tempo de viagem em 30%.</p>
+        </div>
+      </div>
+      <div class="real-card animar">
+        <i class="ti ti-alert-triangle"></i>
+        <div>
+          <h4>Florianópolis - SC</h4>
+          <p>Sensores de nível de rio com alertas de enchente anteciparam emergências em 4 horas.</p>
+        </div>
+      </div>
+      <div class="real-card animar">
+        <i class="ti ti-trash"></i>
+        <div>
+          <h4>São Paulo - SP</h4>
+          <p>Lixeiras com sensor de lotação reduziram coletas desnecessárias em 40%.</p>
+        </div>
+      </div>
+      <div class="real-card animar">
+        <i class="ti ti-bulb"></i>
+        <div>
+          <h4>Joinville - SC</h4>
+          <p>Iluminação pública com LED e sensor de presença economizou 60% na conta de energia.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA final ===== -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="cta-banner animar">
+      <h2>Pronto para criar seu projeto?</h2>
+      <p>Use o nosso formulário para montar a ideia do seu projeto passo a passo. É fácil, rápido e divertido!</p>
+      <div class="cta-acoes">
+        <a href="monte.html" class="btn btn-primario">
+          <i class="ti ti-rocket"></i> Monte o meu projeto agora
+        </a>
+        <a href="componentes.html" class="btn btn-secundario">
+          <i class="ti ti-cpu"></i> Ver componentes disponíveis
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Footer ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <h4>Edutech 2026 — Brusque Inteligente</h4>
+        <p>Um site feito para estudantes de Brusque criarem projetos incríveis para a Feira de Tecnologia Edutech 2026. Use os dados reais da cidade, explore conceitos de cidade inteligente e inspire-se com o Arduino!</p>
+      </div>
+      <div>
+        <h4>Páginas</h4>
+        <ul>
+          <li><a href="index.html"><i class="ti ti-home"></i> Início</a></li>
+          <li><a href="brusque.html"><i class="ti ti-map-pin"></i> Brusque em dados</a></li>
+          <li><a href="cidades.html"><i class="ti ti-building"></i> Cidade inteligente</a></li>
+          <li><a href="projetos.html"><i class="ti ti-bulb"></i> Projetos</a></li>
+          <li><a href="componentes.html"><i class="ti ti-cpu"></i> Componentes</a></li>
+          <li><a href="monte.html"><i class="ti ti-rocket"></i> Monte o seu</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Dados de</h4>
+        <ul>
+          <li><a href="https://ibge.gov.br" target="_blank" rel="noopener">IBGE</a></li>
+          <li><a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo (clima)</a></li>
+          <li><a href="https://openaq.org" target="_blank" rel="noopener">OpenAQ (ar)</a></li>
+          <li><a href="https://power.larc.nasa.gov" target="_blank" rel="noopener">NASA POWER (sol)</a></li>
+          <li><a href="https://openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span class="footer-logo">Edutech 2026</span>
+      <span>Brusque, Santa Catarina · Feira de Tecnologia Escolar</span>
+      <span>Dados abertos · Site estático · GitHub Pages</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // Carrega clima de Brusque ao vivo
+  (async function() {
+    const clima = await buscarClima(-27.0972, -48.9172);
+    if (!clima) return;
+    const iconMap = { 0:'☀️', 1:'🌤', 2:'⛅', 3:'☁️', 51:'🌦', 61:'🌧', 71:'❄️', 80:'🌧', 95:'⛈' };
+    const code = clima.weather_code;
+    const icon = Object.keys(iconMap).reverse().find(k => code >= Number(k));
+    document.getElementById('clima-icon').textContent = iconMap[icon] || '🌡';
+    document.getElementById('clima-temp').textContent = Math.round(clima.temperature_2m) + '°C';
+    document.getElementById('clima-desc').textContent = descricaoClima(code) + ' — Brusque agora';
+    document.getElementById('clima-extras').textContent =
+      `Umidade: ${clima.relative_humidity_2m}%  ·  Vento: ${Math.round(clima.wind_speed_10m)} km/h  ·  Chuva: ${clima.precipitation} mm`;
+  })();
+
+  // Carrega população do IBGE
+  (async function() {
+    try {
+      const res = await fetch('https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2022/variaveis/9324?localidades=N6[4202909]');
+      const data = await res.json();
+      const pop = data[0]?.resultados[0]?.series[0]?.serie?.['2022'];
+      if (pop) document.getElementById('hero-pop').textContent = Number(pop).toLocaleString('pt-BR');
+    } catch {}
+  })();
+</script>
+</body>
+</html>

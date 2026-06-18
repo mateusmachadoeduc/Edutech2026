@@ -1,0 +1,96 @@
+{
+  "cidade": {
+    "nome": "Brusque",
+    "estado": "Santa Catarina",
+    "regiao": "Vale do Itajaí",
+    "populacao": 135602,
+    "area_km2": 283.3,
+    "densidade_hab_km2": 478.7,
+    "altitude_m": 60,
+    "fundacao": 1860,
+    "rio_principal": "Itajaí-Mirim",
+    "bioma": "Mata Atlântica",
+    "codigo_ibge": 4202909,
+    "coordenadas": { "lat": -27.0972, "lon": -48.9172 }
+  },
+  "indicadores": {
+    "idh": 0.790,
+    "idh_ano": 2010,
+    "idh_classificacao": "Alto",
+    "pib_per_capita": 41200,
+    "taxa_alfabetizacao": 97.2,
+    "escolas_municipais": 42,
+    "unidades_saude": 28,
+    "parques_e_pracas": 18
+  },
+  "meio_ambiente": {
+    "temperatura_media_anual": 21.2,
+    "precipitacao_media_anual_mm": 1680,
+    "meses_mais_chuvosos": ["Janeiro", "Fevereiro", "Outubro"],
+    "risco_enchente": "Alto",
+    "ultima_grande_enchente": 2023,
+    "cobertura_vegetal_percent": 38,
+    "areas_de_preservacao": 5,
+    "qualidade_agua_rio": "Regular"
+  },
+  "infraestrutura": {
+    "km_vias_pavimentadas": 620,
+    "linhas_onibus": 14,
+    "coleta_lixo_cobertura_percent": 98,
+    "reciclagem_toneladas_mes": 180,
+    "energia_solar_instalacoes": 320,
+    "internet_fibra_bairros": 22
+  },
+  "desafios_urbanos": [
+    {
+      "id": "enchentes",
+      "titulo": "Enchentes do Rio Itajaí-Mirim",
+      "descricao": "Brusque sofre com enchentes frequentes, especialmente entre outubro e março. A última grande enchente foi em 2023.",
+      "impacto": "Famílias desabrigadas, danos à infraestrutura, risco à saúde",
+      "icone": "ti-droplet"
+    },
+    {
+      "id": "residuos",
+      "titulo": "Gestão de resíduos sólidos",
+      "descricao": "A cidade recicla cerca de 180 toneladas por mês, mas ainda tem desafios com descarte irregular.",
+      "impacto": "Poluição de rios, entupimento de bueiros, proliferação de doenças",
+      "icone": "ti-recycle"
+    },
+    {
+      "id": "transito",
+      "titulo": "Mobilidade urbana",
+      "descricao": "O crescimento da cidade aumentou o fluxo de veículos, especialmente no centro e em avenidas principais.",
+      "impacto": "Congestionamento, poluição do ar, acidentes de trânsito",
+      "icone": "ti-car"
+    },
+    {
+      "id": "qualidade_ar",
+      "titulo": "Qualidade do ar",
+      "descricao": "A presença de indústrias têxteis e o tráfego intenso podem afetar a qualidade do ar em certas regiões.",
+      "impacto": "Doenças respiratórias, desconforto para moradores",
+      "icone": "ti-wind"
+    }
+  ],
+  "projetos_smart_city_reais": [
+    {
+      "cidade": "Curitiba - PR",
+      "projeto": "Ônibus rápido (BRT) com semáforos inteligentes",
+      "resultado": "Reduziu em 30% o tempo de viagem no transporte público"
+    },
+    {
+      "cidade": "Florianópolis - SC",
+      "projeto": "Sensores de nível de rio com alertas de enchente por SMS",
+      "resultado": "Antecipou alertas em até 4 horas, salvando vidas"
+    },
+    {
+      "cidade": "São Paulo - SP",
+      "projeto": "Lixeiras inteligentes com sensor de lotação",
+      "resultado": "Reduziu coletas desnecessárias em 40%"
+    },
+    {
+      "cidade": "Joinville - SC",
+      "projeto": "Iluminação pública com LED e sensor de presença",
+      "resultado": "Economizou 60% na conta de energia da cidade"
+    }
+  ]
+}

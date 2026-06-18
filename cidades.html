@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cidades Inteligentes — Edutech 2026</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    .page-hero { background: linear-gradient(135deg, #4a148c 0%, #6a1b9a 60%, #7b1fa2 100%); color:#fff; padding:4rem 0 3rem; }
+    .page-hero h1 { color:#fff; margin-bottom:.75rem; }
+    .page-hero p { color:rgba(255,255,255,0.85); font-size:1.1rem; max-width:600px; }
+
+    .conceito-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 2rem;
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      transition: transform .2s;
+    }
+    .conceito-card:hover { transform: translateY(-3px); }
+    .conceito-icon {
+      width: 60px; height: 60px; border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; flex-shrink: 0;
+    }
+    .conceito-card h3 { margin-bottom: 6px; }
+    .conceito-card p { font-size: 0.9rem; margin-bottom: 0.75rem; }
+    .conceito-exemplo {
+      background: var(--cinza-bg);
+      border-radius: var(--radius-sm);
+      padding: 8px 12px;
+      font-size: 0.82rem;
+      color: var(--cinza-medio);
+    }
+    .conceito-exemplo strong { color: var(--cinza-escuro); }
+
+    .pilares-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+
+    /* Como funciona - passo a passo */
+    .steps { display: flex; flex-direction: column; gap: 0; position: relative; }
+    .steps::before {
+      content: '';
+      position: absolute;
+      left: 28px; top: 0; bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, #7b1fa2, var(--verde-claro));
+    }
+    .step {
+      display: flex; gap: 1.25rem; align-items: flex-start;
+      padding-bottom: 2rem; position: relative;
+    }
+    .step:last-child { padding-bottom: 0; }
+    .step-num {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--branco); border: 3px solid;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+      position: relative; z-index: 1;
+      box-shadow: 0 0 0 4px var(--cinza-bg);
+    }
+    .step-content { padding-top: 8px; }
+    .step-content h3 { margin-bottom: 4px; }
+    .step-content p { font-size: 0.9rem; }
+
+    /* Comparação: cidade comum vs inteligente */
+    .comparacao {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+    @media(max-width:640px){ .comparacao { grid-template-columns: 1fr; } }
+    .comp-col { border-radius: var(--radius); padding: 1.5rem; }
+    .comp-comum { background: #fff3e0; border: 2px solid #ffb74d; }
+    .comp-inteligente { background: var(--verde-bg); border: 2px solid var(--verde-claro); }
+    .comp-col h3 { font-size: 1rem; margin-bottom: 1rem; }
+    .comp-col ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .comp-col li { font-size: 0.88rem; display: flex; gap: 8px; align-items: flex-start; }
+    .comp-col li i { margin-top: 2px; flex-shrink: 0; }
+
+    /* Exemplos reais - cards */
+    .exemplos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .exemplo-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 1.25rem;
+      border-top: 3px solid;
+    }
+    .exemplo-card h4 { font-size: 0.9rem; margin-bottom: 4px; }
+    .exemplo-card .cidade-tag {
+      font-size: 0.75rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: .04em;
+      margin-bottom: 8px; display: block;
+    }
+    .exemplo-card p { font-size: 0.82rem; margin-bottom: 8px; }
+    .exemplo-card .resultado {
+      background: var(--verde-bg); color: var(--verde);
+      font-size: 0.78rem; font-weight: 600;
+      padding: 4px 10px; border-radius: var(--radius-pill);
+      display: inline-block;
+    }
+
+    /* Quiz */
+    .quiz-card {
+      background: var(--branco);
+      border-radius: var(--radius);
+      box-shadow: var(--sombra);
+      padding: 2rem;
+    }
+    .quiz-pergunta { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
+    .quiz-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 1.5rem; }
+    @media(max-width:500px){ .quiz-opcoes { grid-template-columns: 1fr; } }
+    .quiz-op {
+      padding: 12px 16px;
+      border: 2px solid #dee2e6;
+      border-radius: var(--radius-sm);
+      background: var(--branco);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all .18s;
+      text-align: left;
+    }
+    .quiz-op:hover { border-color: #7b1fa2; background: #f3e5f5; }
+    .quiz-op.correta { border-color: var(--verde); background: var(--verde-bg); color: var(--verde); font-weight: 600; }
+    .quiz-op.errada { border-color: var(--coral); background: var(--coral-bg); color: var(--coral); }
+    .quiz-feedback { display: none; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.9rem; }
+    .quiz-feedback.show { display: block; }
+    .quiz-feedback.ok { background: var(--verde-bg); color: var(--verde); }
+    .quiz-feedback.nao { background: var(--coral-bg); color: var(--coral); }
+    .quiz-nav { display: flex; gap: 10px; align-items: center; margin-top: 1rem; }
+    .quiz-progresso { font-size: 0.85rem; color: var(--cinza-claro); }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a class="nav-logo" href="index.html"><span class="nav-logo-badge">EDUTECH</span>Brusque Inteligente</a>
+    <button class="nav-hamburger" id="hamburger" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="index.html"><i class="ti ti-home"></i>Início</a></li>
+      <li><a href="brusque.html"><i class="ti ti-map-pin"></i>Brusque</a></li>
+      <li><a href="cidades.html"><i class="ti ti-building"></i>Cidades</a></li>
+      <li><a href="projetos.html"><i class="ti ti-bulb"></i>Projetos</a></li>
+      <li><a href="componentes.html"><i class="ti ti-cpu"></i>Componentes</a></li>
+      <li><a href="monte.html"><i class="ti ti-rocket"></i>Monte o seu</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-eyebrow"><i class="ti ti-building"></i> Conceito explicado para você</span>
+    <h1>O que é uma cidade inteligente?</h1>
+    <p>Uma cidade inteligente usa tecnologia — sensores, dados e internet — para cuidar melhor das pessoas, do meio ambiente e dos serviços públicos. Vem entender como isso funciona!</p>
+  </div>
+</section>
+
+<!-- Definição simples -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Começando do zero</span>
+      <h2>A ideia principal em uma frase</h2>
+    </div>
+    <div style="background:linear-gradient(135deg,#ede9fe,#ddd6fe);border-radius:var(--radius);padding:2.5rem;text-align:center;max-width:700px;margin:0 auto 2.5rem;">
+      <i class="ti ti-bulb" style="font-size:3rem;color:#5b21b6;display:block;margin-bottom:1rem"></i>
+      <p style="font-size:1.35rem;font-weight:700;color:#3b0764;line-height:1.4;margin:0">
+        "Uma cidade inteligente usa <em>sensores</em> para coletar dados, <em>computadores</em> para analisar esses dados, e <em>ações automáticas</em> para resolver problemas — tudo isso para melhorar a vida das pessoas."
+      </p>
+    </div>
+
+    <div class="comparacao">
+      <div class="comp-col comp-comum">
+        <h3>🏙 Cidade comum</h3>
+        <ul>
+          <li><i class="ti ti-x" style="color:#e65100"></i> O semáforo tem tempo fixo, não importa se tem carro ou não</li>
+          <li><i class="ti ti-x" style="color:#e65100"></i> A lixeira fica cheia até alguém ir ver</li>
+          <li><i class="ti ti-x" style="color:#e65100"></i> Só sabemos da enchente quando ela já aconteceu</li>
+          <li><i class="ti ti-x" style="color:#e65100"></i> A luz pública fica acesa o dia todo, mesmo de dia</li>
+        </ul>
+      </div>
+      <div class="comp-col comp-inteligente">
+        <h3>🌆 Cidade inteligente</h3>
+        <ul>
+          <li><i class="ti ti-check" style="color:var(--verde)"></i> O semáforo muda quando detecta mais carros</li>
+          <li><i class="ti ti-check" style="color:var(--verde)"></i> A lixeira avisa quando está quase cheia</li>
+          <li><i class="ti ti-check" style="color:var(--verde)"></i> Sensores no rio avisam horas antes da enchente</li>
+          <li><i class="ti ti-check" style="color:var(--verde)"></i> A luz acende só quando alguém passa</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Pilares -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Pilares</span>
+      <h2>As 6 áreas de uma cidade inteligente</h2>
+      <p>Uma cidade inteligente cuida de várias partes ao mesmo tempo. Cada área usa tecnologia de um jeito diferente.</p>
+    </div>
+    <div class="pilares-grid">
+      <div class="conceito-card animar">
+        <div class="conceito-icon ic-verde"><i class="ti ti-bus"></i></div>
+        <div>
+          <h3>Mobilidade inteligente</h3>
+          <p>Transporte público eficiente, ciclovias, semáforos que se adaptam ao tráfego e rotas otimizadas.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> ônibus que você rastreia pelo celular em tempo real.</div>
+        </div>
+      </div>
+      <div class="conceito-card animar">
+        <div class="conceito-icon ic-amarelo"><i class="ti ti-bolt"></i></div>
+        <div>
+          <h3>Energia limpa e eficiente</h3>
+          <p>Energia solar, eólica, redes elétricas inteligentes que evitam desperdício e apagões.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> painéis solares em prédios públicos que geram energia para a cidade.</div>
+        </div>
+      </div>
+      <div class="conceito-card animar">
+        <div class="conceito-icon ic-azul"><i class="ti ti-droplet"></i></div>
+        <div>
+          <h3>Água e meio ambiente</h3>
+          <p>Monitoramento de rios, controle de enchentes, qualidade da água e da coleta de lixo.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> sensor de nível do rio que avisa antes de encher.</div>
+        </div>
+      </div>
+      <div class="conceito-card animar">
+        <div class="conceito-icon ic-coral"><i class="ti ti-heart-rate-monitor"></i></div>
+        <div>
+          <h3>Saúde e bem-estar</h3>
+          <p>Telemedicina, monitoramento de qualidade do ar, alertas de epidemias, gestão de postos de saúde.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> sensor de qualidade do ar que avisa quando está ruim para asmáticos.</div>
+        </div>
+      </div>
+      <div class="conceito-card animar">
+        <div class="conceito-icon ic-roxo"><i class="ti ti-school"></i></div>
+        <div>
+          <h3>Educação conectada</h3>
+          <p>Acesso à internet nas escolas, aulas digitais, bibliotecas online e tecnologia para ensinar melhor.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> Wi-Fi gratuito em parques e praças para estudantes.</div>
+        </div>
+      </div>
+      <div class="conceito-card animar">
+        <div class="conceito-icon" style="background:#fce4ec;color:#c62828"><i class="ti ti-shield-check"></i></div>
+        <div>
+          <h3>Segurança pública</h3>
+          <p>Iluminação eficiente, câmeras de monitoramento inteligentes e respostas mais rápidas a emergências.</p>
+          <div class="conceito-exemplo"><strong>Exemplo:</strong> iluminação que acende automaticamente à noite em ruas pouco movimentadas.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Como funciona passo a passo -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Como funciona</span>
+      <h2>Do sensor à solução: o caminho dos dados</h2>
+      <p>Entenda como uma cidade inteligente funciona, do começo ao fim.</p>
+    </div>
+    <div style="max-width:600px;margin:0 auto">
+      <div class="steps">
+        <div class="step">
+          <div class="step-num" style="border-color:#7b1fa2;color:#7b1fa2">📡</div>
+          <div class="step-content">
+            <h3>1. Sensores coletam dados</h3>
+            <p>Temperatura, umidade, nível de água, qualidade do ar, quantidade de carros, luminosidade... tudo é medido por sensores espalhados pela cidade.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="border-color:var(--azul);color:var(--azul)">📶</div>
+          <div class="step-content">
+            <h3>2. Dados são enviados pela internet</h3>
+            <p>Os sensores enviam as medições pela internet (Wi-Fi, 4G ou cabos especiais) para um computador central ou para a nuvem.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="border-color:var(--amarelo);color:#854f00">🖥</div>
+          <div class="step-content">
+            <h3>3. Computadores analisam tudo</h3>
+            <p>Programas especiais analisam os dados em tempo real, procuram padrões e identificam problemas antes que eles piorem.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="border-color:var(--verde);color:var(--verde)">⚡</div>
+          <div class="step-content">
+            <h3>4. Ações automáticas acontecem</h3>
+            <p>O sistema toma decisões sozinho: acende a luz, muda o semáforo, envia alerta no celular, aciona a bomba de água... tudo sem precisar de uma pessoa para apertar um botão.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num" style="border-color:#c62828;color:#c62828">👥</div>
+          <div class="step-content">
+            <h3>5. As pessoas são beneficiadas</h3>
+            <p>A cidade funciona melhor, há menos acidentes, menos desperdício de energia e água, e mais qualidade de vida para todos os moradores.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Exemplos reais -->
+<section class="section">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Acontece de verdade</span>
+      <h2>Cidades brasileiras que já são inteligentes</h2>
+    </div>
+    <div class="exemplos-grid">
+      <div class="exemplo-card animar" style="border-top-color:#1565c0">
+        <span class="cidade-tag" style="color:#1565c0">Curitiba - PR</span>
+        <h4>Ônibus com semáforos inteligentes</h4>
+        <p>Os semáforos abrem automaticamente para o ônibus quando ele está chegando, sem precisar parar.</p>
+        <span class="resultado">↓ 30% no tempo de viagem</span>
+      </div>
+      <div class="exemplo-card animar" style="border-top-color:var(--verde)">
+        <span class="cidade-tag" style="color:var(--verde)">Florianópolis - SC</span>
+        <h4>Alerta de enchente por sensor</h4>
+        <p>Sensores no rio enviam SMS para moradores de áreas de risco até 4 horas antes da enchente.</p>
+        <span class="resultado">Salva vidas todo ano</span>
+      </div>
+      <div class="exemplo-card animar" style="border-top-color:var(--amarelo)">
+        <span class="cidade-tag" style="color:#854f00">São Paulo - SP</span>
+        <h4>Lixeiras com sensor de lotação</h4>
+        <p>Sensores avisam a central quando a lixeira está cheia, para não precisar passar o caminhão toda hora.</p>
+        <span class="resultado">↓ 40% de coletas</span>
+      </div>
+      <div class="exemplo-card animar" style="border-top-color:#7b1fa2">
+        <span class="cidade-tag" style="color:#7b1fa2">Joinville - SC</span>
+        <h4>Iluminação com sensor de presença</h4>
+        <p>As luzes das ruas acendem na potência total só quando detectam pessoas ou carros passando.</p>
+        <span class="resultado">↓ 60% na conta de luz</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Quiz interativo -->
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-header">
+      <span class="section-tag">Quiz</span>
+      <h2>Você aprendeu? Teste seus conhecimentos!</h2>
+    </div>
+    <div class="quiz-card" style="max-width:650px;margin:0 auto" id="quiz">
+      <div id="quiz-conteudo"></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="section">
+  <div class="container">
+    <div class="cta-banner animar">
+      <h2>Agora é a sua vez de fazer uma cidade mais inteligente!</h2>
+      <p>Com Arduino e criatividade, você pode criar um projeto que resolve um problema real de Brusque.</p>
+      <div class="cta-acoes">
+        <a href="projetos.html" class="btn btn-primario"><i class="ti ti-bulb"></i> Ver projetos com Arduino</a>
+        <a href="brusque.html" class="btn btn-secundario"><i class="ti ti-map-pin"></i> Ver dados de Brusque</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div><h4>Edutech 2026 — Brusque Inteligente</h4><p>Aprenda sobre cidades inteligentes e crie projetos para a Feira de Tecnologia.</p></div>
+      <div><h4>Páginas</h4><ul>
+        <li><a href="index.html">Início</a></li><li><a href="brusque.html">Brusque em dados</a></li>
+        <li><a href="cidades.html">Cidade inteligente</a></li><li><a href="projetos.html">Projetos</a></li>
+        <li><a href="componentes.html">Componentes</a></li><li><a href="monte.html">Monte o seu</a></li>
+      </ul></div>
+      <div><h4>Links úteis</h4><ul>
+        <li><a href="https://ibge.gov.br" target="_blank">IBGE</a></li>
+        <li><a href="https://smartcitiescouncil.com" target="_blank">Smart Cities Council</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom"><span class="footer-logo">Edutech 2026</span><span>Brusque, Santa Catarina</span></div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+const perguntas = [
+  {
+    p: "O que define uma cidade como 'inteligente'?",
+    ops: ["Ter muitos prédios altos", "Usar tecnologia para melhorar a vida das pessoas", "Ter mais de 1 milhão de habitantes", "Ter muitos carros nas ruas"],
+    correta: 1,
+    feedback: "Correto! Uma cidade inteligente usa sensores, dados e automação para resolver problemas e melhorar a qualidade de vida — não precisa ser grande!"
+  },
+  {
+    p: "Qual é o primeiro passo para uma cidade inteligente funcionar?",
+    ops: ["Contratar mais funcionários", "Construir mais estradas", "Instalar sensores para coletar dados", "Comprar mais computadores"],
+    correta: 2,
+    feedback: "Isso mesmo! Tudo começa com sensores coletando dados do mundo real: temperatura, tráfego, nível de água..."
+  },
+  {
+    p: "O sensor de nível do rio de Florianópolis serve para:",
+    ops: ["Medir a temperatura da água para nadar", "Alertar moradores antes de uma enchente", "Contar quantos peixes há no rio", "Abrir as comportas automaticamente"],
+    correta: 1,
+    feedback: "Exato! Esse sistema avisa as pessoas com até 4 horas de antecedência, dando tempo para se protegerem."
+  },
+  {
+    p: "Qual desses problemas de Brusque poderia ser resolvido com tecnologia?",
+    ops: ["O tempo de ensinar em sala de aula", "O nível do Rio Itajaí-Mirim nas chuvas", "A quantidade de professores nas escolas", "O número de turistas que visitam a cidade"],
+    correta: 1,
+    feedback: "Perfeito! Um sensor de nível de água conectado a um alerta pode avisar moradores sobre o risco de enchente — exatamente o que acontece em Florianópolis!"
+  },
+  {
+    p: "Uma lixeira inteligente que avisa quando está cheia resolve qual problema?",
+    ops: ["Faz o lixo desaparecer sozinho", "Evita que o caminhão tenha que passar toda hora sem necessidade", "Recicla o lixo automaticamente", "Impede que as pessoas joguem lixo no chão"],
+    correta: 1,
+    feedback: "Isso! Com o aviso de lotação, o caminhão só vai até a lixeira quando for realmente necessário — economizando tempo, combustível e dinheiro."
+  }
+];
+
+let atual = 0, acertos = 0;
+
+function renderQuiz() {
+  const q = perguntas[atual];
+  document.getElementById('quiz-conteudo').innerHTML = `
+    <div class="quiz-progresso">Pergunta ${atual+1} de ${perguntas.length} · <strong>${acertos} acertos</strong></div>
+    <p class="quiz-pergunta" style="margin-top:.75rem">${q.p}</p>
+    <div class="quiz-opcoes">
+      ${q.ops.map((op,i) => `<button class="quiz-op" onclick="responder(${i})">${op}</button>`).join('')}
+    </div>
+    <div class="quiz-feedback" id="qfeedback"></div>
+  `;
+}
+
+function responder(idx) {
+  const q = perguntas[atual];
+  document.querySelectorAll('.quiz-op').forEach((b,i) => {
+    b.disabled = true;
+    if (i === q.correta) b.classList.add('correta');
+    else if (i === idx && idx !== q.correta) b.classList.add('errada');
+  });
+  const fb = document.getElementById('qfeedback');
+  if (idx === q.correta) {
+    acertos++;
+    fb.className = 'quiz-feedback show ok';
+    fb.innerHTML = '✅ ' + q.feedback;
+  } else {
+    fb.className = 'quiz-feedback show nao';
+    fb.innerHTML = '❌ Não foi dessa vez. ' + q.feedback;
+  }
+  fb.innerHTML += atual < perguntas.length - 1
+    ? `<br><br><button class="btn btn-outline" style="margin-top:.5rem" onclick="proxima()">Próxima pergunta →</button>`
+    : `<br><br><button class="btn btn-verde" style="margin-top:.5rem" onclick="finalizar()">Ver resultado 🏆</button>`;
+}
+
+function proxima() { atual++; renderQuiz(); }
+
+function finalizar() {
+  document.getElementById('quiz-conteudo').innerHTML = `
+    <div style="text-align:center;padding:1.5rem 0">
+      <div style="font-size:4rem">${acertos === perguntas.length ? '🏆' : acertos >= 3 ? '🌟' : '📚'}</div>
+      <h3 style="margin:1rem 0 .5rem">Você acertou ${acertos} de ${perguntas.length}!</h3>
+      <p>${acertos === perguntas.length ? 'Parabéns! Você é um expert em cidades inteligentes!' : acertos >= 3 ? 'Muito bom! Você entendeu os conceitos principais.' : 'Continue estudando! Releia a página e tente de novo.'}</p>
+      <button class="btn btn-verde" style="margin-top:1.25rem" onclick="atual=0;acertos=0;renderQuiz()">Tentar de novo</button>
+      <a href="projetos.html" class="btn btn-outline" style="margin-top:1.25rem;margin-left:.5rem">Ver projetos →</a>
+    </div>
+  `;
+}
+
+renderQuiz();
+</script>
+</body>
+</html>
